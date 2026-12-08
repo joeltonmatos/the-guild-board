@@ -1,0 +1,24 @@
+# The Guild Board development workflow
+
+1. Read [README](README.md) and [RESUME](docs/RESUME.md). Match the active [roadmap](docs/ROADMAP.md) outcome to its [backlog](docs/BACKLOG.md) stories and owning plan.
+2. Inspect the files, build configuration, and tests relevant to the task. Read the guides under [Before editing](#before-editing) and use the [AI pairing guide](docs/AI-PAIRING.md) for implementation and review.
+3. Before implementing a milestone, create or refresh one local [development plan](docs/AI-PAIRING.md#development-plans). Keep work within the chosen story and preserve accepted rules and contracts. Add dependencies only when the selected work needs them.
+4. Keep quest rules independent of Spring and put HTTP validation and error mapping at the HTTP boundary. Keep the build, fixtures and instructions usable from this project directory alone.
+5. Run applicable checks, review against the story's acceptance cases, and update the plan, affected instructions and RESUME with observed results, pending checks and the next step. Report local checks and host CI separately.
+
+## Before editing
+
+Use the active milestone plan and read the guides for every row that applies to the task.
+
+| Task | Read first |
+| --- | --- |
+| Change Maven, Java versions, or formatting | [Technology guide](docs/TECHNOLOGY.md) |
+| Change Java code or tests | [Java guidelines](docs/JAVA-GUIDELINES.md) |
+| Change a quest endpoint, request, response, or error | [Java guidelines](docs/JAVA-GUIDELINES.md), [HTTP API guidelines](docs/API-GUIDELINES.md), and [quest contract](docs/DOMAIN-DESIGN.md) |
+| Change package boundaries, dependencies between modules, or storage | [Modular monolith architecture](docs/ARCHITECTURE.md) and [Java guidelines](docs/JAVA-GUIDELINES.md) |
+| Change a quest rule | [Quest contract](docs/DOMAIN-DESIGN.md) and [Java guidelines](docs/JAVA-GUIDELINES.md) |
+| Prepare a commit message, stage changes, or create a commit | [Conventional Commit skill](.github/skills/conventional-commit/SKILL.md) |
+
+## Shared skills
+
+Keep reusable agent skills in `.github/skills/<skill-name>/SKILL.md` as a single shared source for Copilot, Codex, and Claude. Read and apply a skill when its description matches the task; load supporting resources only as needed.
