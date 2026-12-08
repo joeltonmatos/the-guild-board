@@ -2,7 +2,7 @@
 
 The first hands-on project in **Java Questline**. Build a Spring Boot REST API where tabletop RPG session facilitators post quests and adventuring parties browse and claim them. A party is a group of players. No tabletop RPG experience is needed.
 
-**Status:** The M0 starter builds and serves local health. The quest API is pending. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
+**Status:** The local starter builds and serves local health. The quest API is pending. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
 ## Start here
 
@@ -22,7 +22,7 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 ## The first demo
 
-Post **The Bell Beneath the Marsh**, see it on the open board, and claim it for **The Lantern Company**. A second party receives HTTP `409`. Read the quest by ID to confirm the first party kept the claim, then refresh the open board. The [M1 demo](docs/development/M1-quest-board-api.md#acceptance-demo) includes the commands.
+Post **The Bell Beneath the Marsh**, see it on the open board, and claim it for **The Lantern Company**. A second party receives HTTP `409`. Read the quest by ID to confirm the first party kept the claim, then refresh the open board. The [quest API demo](docs/development/M1-quest-board-api.md#acceptance-demo) includes the commands.
 
 ## Local development
 

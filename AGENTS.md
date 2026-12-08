@@ -22,3 +22,9 @@ Use the active milestone plan and read the guides for every row that applies to 
 ## Shared skills
 
 Keep reusable agent skills in `.github/skills/<skill-name>/SKILL.md` as a single shared source for Copilot, Codex, and Claude. Read and apply a skill when its description matches the task; load supporting resources only as needed.
+
+## Documentation and code language
+
+Write documentation and code in terms of capabilities, behavior, and responsibilities. Keep planning labels such as `M0`, `M1`, phase numbers, and backlog IDs in planning and tracking material (roadmap, backlog, development plans, and handoff) when traceability is useful.
+
+Do not carry those labels into README prose, general technical guides, production code, test names, packages, comments, configuration keys, or runtime messages. Use descriptive names such as “local starter”, “quest API”, or “health check”. Describe the current behavior directly; put verification history and pending acceptance checks in the owning plan or handoff. Links to plans may retain their existing file paths, but use descriptive link text. Before finishing, review changed prose and code for unnecessary planning terminology.

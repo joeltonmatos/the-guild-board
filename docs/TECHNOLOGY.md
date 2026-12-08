@@ -1,10 +1,10 @@
 # Technology and developer experience
 
-**Status:** M0 pins are implemented and locally verified; see the starter plan for evidence and pending host checks.
+**Status:** The starter toolchain is implemented and locally verified; see the starter plan for evidence and pending host checks.
 
 | Need | Initial choice | Why and trade-off |
 | --- | --- | --- |
-| Java | **JDK 25 LTS**, Eclipse Temurin for the reference CI environment. Adoptium patch/build recorded in M0. | Matches the Java baseline and keeps IDE and CI aligned. Any local Java 25 distribution that passes the build can be used. |
+| Java | **JDK 25 LTS**, Eclipse Temurin for the reference CI environment. Record the exact CI JDK patch/build in the starter plan when verified. | Matches the Java baseline and keeps IDE and CI aligned. Any local Java 25 distribution that passes the build can be used. |
 | HTTP runtime | **Spring Boot 4.1.x**, with **4.1.3** pinned. Use Spring MVC, Bean Validation and Actuator health. | Provides the HTTP and validation conventions the POD will practise. Confirm the supported stable patch at kickoff and pin it in the project POM. |
 | Build | **Maven Wrapper 3.3.4** with **Maven 3.10.2** as reference, using the script-only wrapper. | Contributors need a JDK and first-run download access. The POM and wrapper travel with the project. |
 | Formatting | **Spotless Maven 3.10.4** with **google-java-format 1.30.0**, in standard Google style (2-space indentation), as the reference pair. | Enforce consistent formatting through the build. Confirm the pair works with the selected JDK and align IDE settings. |
@@ -12,7 +12,7 @@
 | Storage | Java in-memory collection with an atomic per-quest update. | Allows the first exercise to run locally with zero external services. State resets at restart. |
 | CI | Same Maven Wrapper verification as local, with Java 25. | A project-owned verification command stays useful in any host. The destination's CI system owns runner and workflow registration. |
 
-Resolve the published stable patch for the chosen Spring Boot line against its support and security notices. Prefer Boot dependency management. Pin the Boot parent, Maven distribution and directly configured build or formatting plugins in the POM or wrapper as appropriate. Set `distributionSha256Sum` from the verified Maven release artifact and record the exact JDK vendor and patch used in M0. Keep the verified version list in the starter plan and the actual pins in the build files.
+Resolve the published stable patch for the chosen Spring Boot line against its support and security notices. Prefer Boot dependency management. Pin the Boot parent, Maven distribution and directly configured build or formatting plugins in the POM or wrapper as appropriate. Set `distributionSha256Sum` from the verified Maven release artifact and record the exact JDK vendor and patch used to verify the starter. Keep the verified version list in the starter plan and the actual pins in the build files.
 
 Official references for version checks are [Spring Boot 4.1](https://docs.spring.io/spring-boot/4.1/system-requirements.html), [Temurin 25](https://adoptium.net/temurin/releases/?version=25), [Maven Wrapper](https://maven.apache.org/tools/wrapper/), [Maven downloads](https://maven.apache.org/download.cgi), and [Spotless Maven](https://github.com/diffplug/spotless/tree/main/plugin-maven).
 
