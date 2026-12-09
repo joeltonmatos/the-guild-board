@@ -4,23 +4,28 @@ info:
   seq: 2
   tags:
     - quests
+
 http:
   method: GET
-  url: '{{baseUrl}}/api/v1/quests/{{questId}}'
+  url: "{{baseUrl}}/api/v1/quests/{{questId}}"
   headers:
     - name: Accept
       value: application/json, application/problem+json
+
 runtime:
   scripts:
     - type: before-request
-      code: |-
-        if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
+      code: if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
     - type: tests
       code: |-
         test("returns 200", () => { expect(res.status).to.equal(200); });
         test("reads the created quest", () => { expect(res.body.id).to.equal(bru.getVar("questId")); expect(res.body.status).to.equal("OPEN"); });
+
 settings:
+  encodeUrl: true
   timeout: 10000
   followRedirects: false
-docs: |-
-  Read the open quest. See coverage.md for prerequisites and contract.
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Read the open quest. See coverage.md for prerequisites and contract.
