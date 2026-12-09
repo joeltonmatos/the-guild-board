@@ -3,3 +3,6 @@ app/target/
 *.iml
 .vscode/
 .DS_Store
+
+# Local API collection execution reports
+bruno/**/reports/
