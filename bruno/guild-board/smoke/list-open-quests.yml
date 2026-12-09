@@ -1,0 +1,23 @@
+info:
+  name: List open quests
+  type: http
+  seq: 2
+  tags:
+    - smoke
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/quests'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns 200", () => { expect(res.status).to.equal(200); });
+        test("lists only open quests", () => { expect(res.body).to.be.an("array"); res.body.forEach(q => expect(q.status).to.equal("OPEN")); });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  List open quests. See coverage.md for prerequisites and contract.

@@ -1,0 +1,26 @@
+info:
+  name: Verify the claimed quest is absent
+  type: http
+  seq: 8
+  tags:
+    - quests
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/quests'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
+    - type: tests
+      code: |-
+        test("returns 200", () => { expect(res.status).to.equal(200); });
+        test("excludes the claimed quest", () => { expect(res.body.map(q => q.id)).not.to.include(bru.getVar("questId")); });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Does not assume the whole board is empty: other participants may have posted quests.

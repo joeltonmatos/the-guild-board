@@ -1,0 +1,26 @@
+info:
+  name: Verify the winning party remains
+  type: http
+  seq: 7
+  tags:
+    - quests
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/quests/{{questId}}'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
+    - type: tests
+      code: |-
+        test("returns 200", () => { expect(res.status).to.equal(200); });
+        test("keeps the first party and creation time", () => { expect(res.body.claimedBy).to.equal("The Lantern Company"); expect(res.body.status).to.equal("CLAIMED"); expect(res.body.createdAt).to.equal(bru.getVar("questCreatedAt")); });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Verify the winning party remains. See coverage.md for prerequisites and contract.

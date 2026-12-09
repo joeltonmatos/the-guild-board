@@ -1,0 +1,47 @@
+info:
+  name: Post a quest
+  type: http
+  seq: 1
+  tags:
+    - quests
+    - writes
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/quests'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "  The Bell Beneath the Marsh  ",
+        "description": " Find out why the hidden bell rings at dusk. "
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("questId", ""); bru.setVar("questCreatedAt", "");
+    - type: tests
+      code: |-
+        test("returns 201", () => { expect(res.status).to.equal(201); });
+        test("creates an open quest with trimmed fields and a detail location", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.id).to.match(/^[0-9a-f-]{36}$/i);
+          expect(res.headers.location).to.equal("/api/v1/quests/" + res.body.id);
+          expect(res.body.title).to.equal("The Bell Beneath the Marsh");
+          expect(res.body.description).to.equal("Find out why the hidden bell rings at dusk.");
+          expect(res.body.status).to.equal("OPEN");
+          expect(res.body.claimedBy).to.equal(null);
+          expect(Number.isNaN(Date.parse(res.body.createdAt))).to.equal(false);
+          bru.setVar("questId", res.body.id);
+          bru.setVar("questCreatedAt", res.body.createdAt);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Workflow setup. Creates a fictional quest and captures runtime questId and questCreatedAt. Run the folder in sequence. No delete endpoint exists; restart the local application to discard data.

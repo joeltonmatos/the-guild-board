@@ -1,0 +1,4 @@
+name: dev
+variables:
+  - name: baseUrl
+    value: https://dev.example.invalid

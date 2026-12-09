@@ -1,0 +1,40 @@
+info:
+  name: Reject a repeated claim
+  type: http
+  seq: 6
+  tags:
+    - quests
+    - writes
+    - negative
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/quests/{{questId}}/claim'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyName": "The Lantern Company"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
+    - type: tests
+      code: |
+        test("returns 409", () => { expect(res.status).to.equal(409); });
+        test("returns a stable problem", () => {
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(409);
+          expect(res.body.code).to.equal("quest_already_claimed");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Reject a repeated claim. See coverage.md for prerequisites and contract.

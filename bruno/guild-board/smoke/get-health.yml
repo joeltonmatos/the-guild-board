@@ -1,0 +1,23 @@
+info:
+  name: Check application health
+  type: http
+  seq: 1
+  tags:
+    - smoke
+http:
+  method: GET
+  url: '{{baseUrl}}/actuator/health'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns 200", () => { expect(res.status).to.equal(200); });
+        test("reports healthy", () => { expect(res.body).to.deep.equal({status: "UP"}); });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Check application health. See coverage.md for prerequisites and contract.
