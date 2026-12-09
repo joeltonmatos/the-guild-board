@@ -1,0 +1,38 @@
+info:
+  name: Reject an over-limit title
+  type: http
+  seq: 3
+  tags:
+    - validation
+    - writes
+    - negative
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/quests'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "description": "Valid description"
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("returns 400", () => { expect(res.status).to.equal(400); });
+        test("returns a stable problem", () => {
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(400);
+          expect(res.body.code).to.equal("invalid_request");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Reject an over-limit title. See coverage.md for prerequisites and contract.

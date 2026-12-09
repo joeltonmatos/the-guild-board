@@ -43,7 +43,7 @@ Use the [Java guidelines](JAVA-GUIDELINES.md) for implementation practices and t
 3. For an existing quest, the domain accepts the transition from `OPEN` to `CLAIMED` or yields the already-claimed outcome. The storage adapter saves only an accepted state change.
 4. The HTTP adapter returns `200`, `404` or `409` using the [contract](DOMAIN-DESIGN.md#http-contract).
 
-An immutable quest value and a per-key map update are a reasonable starting design. Apply the domain transition to the current value inside the atomic update. One process guarantees at most one successful claim per quest, including overlapping requests. Browsing is a read of current records and does not reserve a quest.
+The in-memory adapter uses immutable quest values in an insertion-ordered map. Synchronized storage operations apply the domain transition before replacing the current value. A single lock preserves order and consistent snapshots; it also serializes unrelated quest operations, which is sufficient for the local exercise. One process guarantees at most one successful claim per quest, including overlapping requests. Browsing is a read of current records and does not reserve a quest.
 
 ## Verification and operations
 

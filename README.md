@@ -2,7 +2,7 @@
 
 The first hands-on project in **Java Questline**. Build a Spring Boot REST API where tabletop RPG session facilitators post quests and adventuring parties browse and claim them. A party is a group of players. No tabletop RPG experience is needed.
 
-**Status:** The M0 starter builds and serves local health. The quest API is pending. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
+**Status:** The local API supports posting, browsing, reading, and claiming quests. Claims are atomic, and quest data resets on restart. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
 ## Start here
 
@@ -22,7 +22,11 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 ## The first demo
 
-Post **The Bell Beneath the Marsh**, see it on the open board, and claim it for **The Lantern Company**. A second party receives HTTP `409`. Read the quest by ID to confirm the first party kept the claim, then refresh the open board. The [M1 demo](docs/development/M1-quest-board-api.md#acceptance-demo) includes the commands.
+Start a fresh process with the commands below.
+
+Post **The Bell Beneath the Marsh**, see it on the open board, and claim it for **The Lantern Company**. A second party receives HTTP `409`. Read the quest by ID to confirm the first party kept the claim, then refresh the open board. The [quest API demo](docs/development/M1-quest-board-api.md#acceptance-demo) includes the commands.
+
+For Bruno, open `bruno/guild-board/` and select `local`. See the [collection guide](bruno/guild-board/coverage.md) for read-only checks, the complete workflow, environments and execution evidence.
 
 ## Local development
 
@@ -45,7 +49,3 @@ From `app/`, use `./mvnw spotless:check` to check formatting without changing so
 For IntelliJ IDEA, import `app/pom.xml`, select JDK 25 for the project SDK and Maven importer/runner, and use the Maven Wrapper. For VS Code, open this folder with Extension Pack for Java, select JDK 25, and import the Maven project under `app/`; Spring Boot Extension Pack is optional. Actual IDE import verification remains pending.
 
 The GitHub Actions workflow runs the same verification command with Temurin 25. For a nested copy in another repository, integrate the workflow into that repository's root `.github/workflows/` and adjust its working directory and cache paths.
-
-## Move the project to another repository
-
-Copy this entire directory, including hidden files and folders. Treat it as the project root. Preserve its relative paths and preserve the Maven Wrapper's executable bit. All required project guidance is within the directory. See the [transfer and assistant setup](docs/AI-PAIRING.md#transfer-and-discovery) for destinations that keep it in a subdirectory or already have assistant instructions. Use fictional fixture data in both copies.

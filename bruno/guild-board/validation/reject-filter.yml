@@ -1,0 +1,32 @@
+info:
+  name: Reject an unsupported status
+  type: http
+  seq: 6
+  tags:
+    - validation
+    - negative
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/quests?status=CLAIMED'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+  params:
+    - name: status
+      value: CLAIMED
+      type: query
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("returns 400", () => { expect(res.status).to.equal(400); });
+        test("returns a stable problem", () => {
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(400);
+          expect(res.body.code).to.equal("invalid_request");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Reject an unsupported status. See coverage.md for prerequisites and contract.

@@ -1,0 +1,37 @@
+info:
+  name: Reject claiming a missing quest
+  type: http
+  seq: 11
+  tags:
+    - validation
+    - writes
+    - negative
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/quests/00000000-0000-0000-0000-000000000000/claim'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyName": "The Lantern Company"
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("returns 404", () => { expect(res.status).to.equal(404); });
+        test("returns a stable problem", () => {
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(404);
+          expect(res.body.code).to.equal("quest_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Reject claiming a missing quest. See coverage.md for prerequisites and contract.

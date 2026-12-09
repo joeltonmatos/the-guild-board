@@ -1,6 +1,6 @@
 # Quest domain and HTTP contract
 
-This guide defines the quest board scope for [M1](development/M1-quest-board-api.md).
+This guide defines the quest board behavior and HTTP contract. See the [quest API plan](development/M1-quest-board-api.md) for implementation work.
 
 ## Quest and claim rules
 

@@ -1,0 +1,40 @@
+info:
+  name: Claim the quest
+  type: http
+  seq: 4
+  tags:
+    - quests
+    - writes
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{questId}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyName": null
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
+    - type: tests
+      code: |-
+        test("returns 200", () => { expect(res.status).to.equal(200); });
+        test("claims for the trimmed party name", () => { expect(res.body.status).to.equal("CLAIMED"); expect(res.body.claimedBy).to.equal("The Lantern Company"); expect(res.body.createdAt).to.equal(bru.getVar("questCreatedAt")); });
+
+settings:
+  encodeUrl: true
+  timeout: 10000
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Claim the quest. See coverage.md for prerequisites and contract.

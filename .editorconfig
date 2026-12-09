@@ -1,0 +1,15 @@
+root = true
+
+# Shared defaults for documentation and configuration files.
+# Java formatting is owned by Spotless / google-java-format.
+[*.{md,markdown,yml,yaml,json,json5,jsonc,xml,html,css,properties,toml,ini}]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two trailing spaces can represent a Markdown hard line break.
+[*.{md,markdown}]
+trim_trailing_whitespace = false

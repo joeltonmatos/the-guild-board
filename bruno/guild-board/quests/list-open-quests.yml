@@ -1,0 +1,30 @@
+info:
+  name: Find the quest on the open board
+  type: http
+  seq: 3
+  tags:
+    - quests
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/quests?status=OPEN'
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+  params:
+    - name: status
+      value: OPEN
+      type: query
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) { throw new Error("Run Post a quest successfully first"); }
+    - type: tests
+      code: |-
+        test("returns 200", () => { expect(res.status).to.equal(200); });
+        test("includes the new quest", () => { expect(res.body.map(q => q.id)).to.include(bru.getVar("questId")); });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Find the quest on the open board. See coverage.md for prerequisites and contract.

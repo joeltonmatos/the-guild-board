@@ -14,11 +14,18 @@ Use the active milestone plan and read the guides for every row that applies to 
 | --- | --- |
 | Change Maven, Java versions, or formatting | [Technology guide](docs/TECHNOLOGY.md) |
 | Change Java code or tests | [Java guidelines](docs/JAVA-GUIDELINES.md) |
-| Change a quest endpoint, request, response, or error | [Java guidelines](docs/JAVA-GUIDELINES.md), [HTTP API guidelines](docs/API-GUIDELINES.md), and [quest contract](docs/DOMAIN-DESIGN.md) |
+| Change a quest endpoint, request, response, or error | [Java guidelines](docs/JAVA-GUIDELINES.md), [HTTP API guidelines](docs/API-GUIDELINES.md), and [quest contract](docs/DOMAIN-DESIGN.md), and [API collection policy](docs/API-COLLECTIONS.md) |
 | Change package boundaries, dependencies between modules, or storage | [Modular monolith architecture](docs/ARCHITECTURE.md) and [Java guidelines](docs/JAVA-GUIDELINES.md) |
 | Change a quest rule | [Quest contract](docs/DOMAIN-DESIGN.md) and [Java guidelines](docs/JAVA-GUIDELINES.md) |
+| Create, review, or update a Bruno collection | [Bruno skill](.github/skills/bruno-collections/SKILL.md) and [API collection policy](docs/API-COLLECTIONS.md) |
 | Prepare a commit message, stage changes, or create a commit | [Conventional Commit skill](.github/skills/conventional-commit/SKILL.md) |
 
 ## Shared skills
 
 Keep reusable agent skills in `.github/skills/<skill-name>/SKILL.md` as a single shared source for Copilot, Codex, and Claude. Read and apply a skill when its description matches the task; load supporting resources only as needed.
+
+## Documentation and code language
+
+Write documentation and code in terms of capabilities, behavior, and responsibilities. Keep planning labels such as `M0`, `M1`, phase numbers, and backlog IDs in planning and tracking material (roadmap, backlog, development plans, and handoff) when traceability is useful.
+
+Do not carry those labels into README prose, general technical guides, production code, test names, packages, comments, configuration keys, or runtime messages. Use descriptive names such as “local starter”, “quest API”, or “health check”. Describe the current behavior directly; put verification history and pending acceptance checks in the owning plan or handoff. Links to plans may retain their existing file paths, but use descriptive link text. Before finishing, review changed prose and code for unnecessary planning terminology.

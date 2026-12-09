@@ -1,6 +1,6 @@
 # M1 · Quest board API
 
-**Status:** Planned. Owns GB-003, GB-004, GB-005, GB-007, and GB-006 from the [backlog](../BACKLOG.md).
+**Status:** Implemented and locally verified; independent newcomer verification remains pending. Owns GB-003, GB-004, GB-005, GB-007, and GB-006 from the [backlog](../BACKLOG.md).
 
 ## Starting point and outcome
 
@@ -58,6 +58,23 @@ Expect `200` with `OPEN` on the first read, `200` for the first claim, and `409`
 
 | Gate | Evidence |
 | --- | --- |
-| Quest domain and HTTP contract checks | Pending implementation. |
-| Overlapping claims preserve a single winner | Pending implementation. |
-| Demo from a clean copy | Pending implementation. |
+| Quest domain and HTTP contract checks | PASS: 18 tests covering transitions, posting clock/ID, order, HTTP validation/error/flow and health. |
+| Overlapping claims preserve a single winner | PASS: 16 storage calls released through a latch; exactly one winner, stored party matches, quest leaves open list. |
+| Demo from a clean copy | PASS: automated clean-copy build/demo and restart reset. Independent newcomer run pending. |
+
+## Kickoff · 2026-12-08
+
+Starting commit: `b80ed3c89bcbef1c4e669eadbd36504119b28748`; clean working tree. Read project/assistant instructions, README, handoff, roadmap/backlog, domain/API/Java/architecture/technology guides and both plans. Existing starter has one Boot entry point and health HTTP checks. No new dependencies are needed.
+
+Implement immutable quest transitions, plain Java use cases and storage port, an insertion-ordered in-memory adapter with synchronized atomic operations, and HTTP request/response records plus Problem Details mapping. A single store lock is sufficient for this local exercise and keeps posting order and claim updates consistent; unrelated quest operations also serialize. Inject Clock and ID supplier at composition. Verify domain immutability, fixed-time posting, concurrent claims, transport boundaries and complete HTTP flow. Run clean-copy build/demo; independent newcomer/remote checks remain distinct.
+
+
+## Verification and handoff · 2026-12-08
+
+Ran `./mvnw --batch-mode --no-transfer-progress spotless:apply clean verify` from `app/` with Oracle OpenJDK 25+35-3488: 18 tests, zero failures/errors/skips. HTTP checks cover missing/blank/malformed input, trimmed limits, invalid UUIDs and filters, Location, server IDs/time, read/list/claim flow, repeated claims and Problem Details codes. Domain/use-case checks use fixed data and clock; concurrent storage claims use bounded latch/future waits. Existing Spotless Unsafe and Byte Buddy warnings remain as recorded in the starter plan. No dependencies or build pins changed.
+
+A temporary clean copy including hidden guidance and executable wrapper passed clean verify. Its packaged app over loopback passed: empty board, post, browse, detail, first claim, losing claim, preserved winning detail and empty open list. Restart returned an empty board. This automated demo is separate from the still-pending independent participant run.
+
+Reviewed dependency direction: plain Java domain/application; storage implements the application port; HTTP owns validated request/response records and errors; root composition supplies UTC clock and UUID source. Immutable values and synchronized store operations preserve ordering, snapshots and atomic claims. Strict UUID parsing rejects abbreviated values accepted by UUID.fromString. README uses capability names.
+
+Remote CI, comprehensive destination scanning, IDE and fresh assistant-host checks remain pending. No commit/push performed. Next contribution: an independent participant follows README and demo from a fresh checkout, records setup gaps and captures destination CI results.
