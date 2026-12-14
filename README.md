@@ -6,7 +6,7 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 ## Start here
 
-- **Join the POD.** Read the [overview](docs/OVERVIEW.md), find the active story in the [handoff](docs/RESUME.md), and take one test or implementation slice with a pairing partner.
+- **Join the POD.** Follow [your first contribution](CONTRIBUTING.md): set up the environment, try the demo, choose a small backlog slice with the POD, and open a pull request.
 - **Build a story.** Read its acceptance examples in the [backlog](docs/BACKLOG.md), the [domain and HTTP contract](docs/DOMAIN-DESIGN.md), and the active development plan. The [roadmap](docs/ROADMAP.md) shows the order.
 - **Work with an AI pair.** Start with [AGENTS.md](AGENTS.md). The [AI pairing guide](docs/AI-PAIRING.md) defines a local workflow and the assistant entry points.
 
@@ -14,7 +14,8 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 | Guide | Use it for |
 | --- | --- |
-| [Project instructions](AGENTS.md) | Contributor and assistant workflow |
+| [Contribution guide](CONTRIBUTING.md) | First session, story selection, planning, branches and pull requests |
+| [Project instructions](AGENTS.md) | Shared development rules and task-specific reading |
 | [Architecture](docs/ARCHITECTURE.md) | Modular monolith layout and dependency direction |
 | [Java and Spring guidelines](docs/JAVA-GUIDELINES.md) | Java design, wiring, and verification |
 | [HTTP API guidelines](docs/API-GUIDELINES.md) | HTTP conventions and compatibility |

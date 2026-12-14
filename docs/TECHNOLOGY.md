@@ -22,6 +22,8 @@ Official references for version checks
 are [Spring Boot 4.1](https://docs.spring.io/spring-boot/4.1/system-requirements.html), [Temurin 25](https://adoptium.net/temurin/releases/?version=25), [Maven Wrapper](https://maven.apache.org/tools/wrapper/), [Maven downloads](https://maven.apache.org/download.cgi),
 and [Spotless Maven](https://github.com/diffplug/spotless/tree/main/plugin-maven).
 
+For the first-session sequence and the path from a backlog item to a PR, use the [contribution guide](../CONTRIBUTING.md).
+
 ## Review the resolved build after setup
 
 1. Run `clean verify`, `help:effective-pom` and `dependency:tree` from `app/` using the wrapper. Review the build and
@@ -75,6 +77,8 @@ review the changes. Actions on Save is a per-IDE setup step and is not enabled b
 
 ## Setup troubleshooting
 
+Run the Maven commands from `app/`; the wrapper and POM live there. Use `./mvnw` on macOS/Linux and `.\mvnw.cmd` in Windows PowerShell. First use needs network access to download Maven and dependencies.
+
 | Symptom | What to check |
 | --- | --- |
 | Java is missing or the release is wrong | Install JDK 25, set `JAVA_HOME` to its installation directory and put its `bin` on `PATH`. Confirm `java -version` and the wrapper's `--version` both select Java 25. |
@@ -82,6 +86,11 @@ review the changes. Actions on Save is a per-IDE setup step and is not enabled b
 | The wrapper cannot download artifacts | Check network, proxy and certificate settings with your partner. Share the relevant error without credentials. |
 | The application cannot authenticate to PostgreSQL | If the error shows `${SPRING_DATASOURCE_USERNAME}`, check the working directory and that `.env` contains the datasource keys. Otherwise, confirm the configured credentials match the user initialized in the volume. Editing `.env` does not alter an existing database user's password. |
 | The application cannot connect to PostgreSQL | Check the Colima runtime/context below, Compose health, and that the host port and database name match the datasource URL. |
+| The server cannot bind port 8080 | Choose an available port with `SERVER_PORT` and update the health and demo URLs, or the selected Bruno environment's base URL. |
+| `clean verify` reports Java formatting errors | Run `./mvnw spotless:apply` from `app/`, review the diff and rerun verification. |
+| Quests appear missing after restart | Check that the datasource points to the same database and the same Compose project and named volume are in use. |
+
+If a problem remains, share the command, working directory relative to the project, Java/wrapper versions and relevant error with your pairing partner. Record a reproducible setup gap in the active plan and improve these instructions once the fix is verified.
 
 ## Colima and Docker Compose on macOS
 
