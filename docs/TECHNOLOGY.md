@@ -1,16 +1,15 @@
 # Technology and developer experience
 
-**Status:** The starter toolchain is implemented and locally verified; see the starter plan for evidence and pending
-host checks.
+**Status:** The application uses PostgreSQL through JPA/Hibernate and Flyway. See the [storage plan](development/M2-postgresql-quest-storage.md#evidence-and-handoff) for verification and pending checks.
 
-| Need         | Initial choice                                                                                                                           | Why and trade-off                                                                                                                                |
+| Need         | Choice                                                                                                                           | Why and trade-off                                                                                                                                |
 |--------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | Java         | **JDK 25 LTS**, Eclipse Temurin for the reference CI environment. Record the exact CI JDK patch/build in the starter plan when verified. | Matches the Java baseline and keeps IDE and CI aligned. Any local Java 25 distribution that passes the build can be used.                        |
 | HTTP runtime | **Spring Boot 4.1.x**, with **4.1.3** pinned. Use Spring MVC, Bean Validation and Actuator health.                                       | Provides the HTTP and validation conventions the POD will practise. Confirm the supported stable patch at kickoff and pin it in the project POM. |
 | Build        | **Maven Wrapper 3.3.4** with **Maven 3.10.2** as reference, using the script-only wrapper.                                               | Contributors need a JDK and first-run download access. The POM and wrapper travel with the project.                                              |
 | Formatting   | **Spotless Maven 3.10.4** with **google-java-format 1.30.0**, in standard Google style (2-space indentation), as the reference pair.     | Enforce consistent formatting through the build. Confirm the pair works with the selected JDK and align IDE settings.                            |
 | Tests        | **JUnit Jupiter**, **AssertJ** and **Spring Boot Test**, using Boot-managed versions.                                                    | Keep plain Java tests fast and use Spring tests where HTTP mappings and wiring matter.                                                           |
-| Storage      | Java in-memory collection with an atomic per-quest update.                                                                               | Allows the first exercise to run locally with zero external services. State resets at restart.                                                   |
+| Storage      | PostgreSQL 18.7, JPA/Hibernate adapter, Flyway migrations.                                                                               | Preserves quests across restarts and uses row locks for atomic claims. In-memory storage remains available to fast tests.                                                   |
 | CI           | Same Maven Wrapper verification as local, with Java 25.                                                                                  | A project-owned verification command stays useful in any host. The destination's CI system owns runner and workflow registration.                |
 
 Resolve the published stable patch for the chosen Spring Boot line against its support and security notices. Prefer Boot
@@ -50,7 +49,7 @@ and [Spotless Maven](https://github.com/diffplug/spotless/tree/main/plugin-maven
 - From `app/`, run `./mvnw --batch-mode --no-transfer-progress clean verify` locally and in CI, with Spotless wired into
   the lifecycle. Make formatting an explicit action with `./mvnw spotless:apply`.
 - Use loopback and port 8080 by default. Use `SERVER_PORT` to resolve port conflicts. Expose health only through
-  Actuator. The exercise needs no secrets, external service profiles or environment file.
+  Actuator. Spring Boot imports the ignored local `.env` from the project root or `app/` working directory. Exported datasource variables take precedence. The test profiles skip the local file. Keep database credentials out of source.
 - Maintain the [README](../README.md) with commands that match the delivered build.
 
 ## Format documentation and configuration on save
@@ -73,3 +72,65 @@ The shared file supplies the listed rules; formatting options it does not define
 layout, still come from the IDE's code style. To share additional IntelliJ options, export the project scheme through
 Editor → Code Style → scheme actions → Export → EditorConfig File, then retain only the relevant non-Java sections and
 review the changes. Actions on Save is a per-IDE setup step and is not enabled by `.editorconfig` itself.
+
+## Setup troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Java is missing or the release is wrong | Install JDK 25, set `JAVA_HOME` to its installation directory and put its `bin` on `PATH`. Confirm `java -version` and the wrapper's `--version` both select Java 25. |
+| The IDE fails while the terminal build passes | Import `app/pom.xml`, select JDK 25 for the project SDK and Maven importer/runner, select the wrapper and reload Maven. Set the run configuration’s working directory to the project root or `app/` so Spring Boot can find `.env`. |
+| The wrapper cannot download artifacts | Check network, proxy and certificate settings with your partner. Share the relevant error without credentials. |
+| The application cannot authenticate to PostgreSQL | If the error shows `${SPRING_DATASOURCE_USERNAME}`, check the working directory and that `.env` contains the datasource keys. Otherwise, confirm the configured credentials match the user initialized in the volume. Editing `.env` does not alter an existing database user's password. |
+| The application cannot connect to PostgreSQL | Check the Colima runtime/context below, Compose health, and that the host port and database name match the datasource URL. |
+
+## Colima and Docker Compose on macOS
+
+Colima is the default macOS Docker runtime for this project. Spring Boot runs on the host; Compose runs PostgreSQL. Linux and CI can use their Docker Engine directly.
+
+Install [Homebrew](https://brew.sh/) if needed, then install the runtime and CLI tools:
+
+```sh
+brew install colima docker docker-compose
+brew --prefix
+```
+
+Homebrew provides the `docker-compose` executable. Verify it with `docker-compose version`; the README uses that spelling. The same Homebrew installation can also provide the `docker compose` plugin, but Docker must be configured to discover it. If you prefer `docker compose` and it is unavailable, merge `cliPluginsExtraDirs` into `~/.docker/config.json`, preserving existing keys. Use the absolute path printed by `brew --prefix` followed by `/lib/docker/cli-plugins`; for example, on an Apple Silicon Homebrew installation:
+
+```json
+{
+  "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]
+}
+```
+
+See the [Homebrew Compose instructions](https://formulae.brew.sh/formula/docker-compose). Do not replace an existing Docker configuration with this example wholesale.
+
+In the terminal where you will run the project, clear overrides left by Podman, Docker Desktop or another runtime and select Colima:
+
+```sh
+unset DOCKER_HOST DOCKER_CONTEXT DOCKER_TLS_VERIFY DOCKER_CERT_PATH
+colima start --runtime docker
+docker context use colima
+docker context show
+docker info
+docker-compose version
+```
+
+Expect context `colima`, a reachable Docker server and a Compose version. When Docker discovers the plugin, `docker compose` is an alternative spelling for the same Compose installation. Clearing overrides affects this shell only. If a new terminal restores an old socket, inspect your shell startup files for those exports. A Docker context supplies the socket; a manual `DOCKER_HOST` export is unnecessary. See [Colima runtimes and contexts](https://colima.run/docs/runtimes/).
+
+For a temporary command against Colima without changing the saved context, use `docker --context colima info` after clearing the environment overrides. To return to another runtime, run `docker context ls` and `docker context use <previous-context>` with that runtime running. Use `colima stop` when finished with all Colima workloads. Stopping Colima makes its containers unavailable until the VM starts again; it preserves the VM's data.
+
+| Symptom | Action |
+| --- | --- |
+| Docker points to a Podman or old Desktop socket | Clear the overrides above, then select `colima` and rerun `docker info`. |
+| Cannot connect to the Colima socket | Run `colima status`, then `colima start --runtime docker` if stopped. |
+| `docker-compose` is unknown | Check that the Homebrew Compose package is installed and its `bin` directory is on `PATH`. |
+| `docker compose` is unknown | Use `docker-compose` or configure the Homebrew plugin directory above, then run `docker compose version`. |
+| PostgreSQL's host port is already in use | Choose a free port in the project's local configuration and use the same port in the host datasource URL. |
+
+## Persistence conventions
+
+Spring Data JPA supplies Hibernate and transaction integration. The storage adapter uses `EntityManager` directly for its narrow operations; a Spring Data repository interface is unnecessary for this slice. The PostgreSQL image is pinned to `postgres:18.7`; its named volume mounts `/var/lib/postgresql`, as required by the [official image for PostgreSQL 18+](https://hub.docker.com/_/postgres).
+
+Flyway owns versioned SQL migrations in `app/src/main/resources/db/migration/`. Hibernate uses `ddl-auto=validate` and `open-in-view=false`. Never use automatic schema updates to replace a migration. Keep Boot-managed Hibernate, Flyway and driver versions aligned; record resolved versions and verification in the owning plan. See [Spring Boot database initialization](https://docs.spring.io/spring-boot/4.1/how-to/data-initialization.html).
+
+Use the [README](../README.md#verification-and-database-lifecycle) for daily startup, isolated integration tests and volume lifecycle. Use the [Java guidelines](JAVA-GUIDELINES.md#jpa-and-transactions) for mapping and transaction rules.

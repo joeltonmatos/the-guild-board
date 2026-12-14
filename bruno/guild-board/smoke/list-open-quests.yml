@@ -7,14 +7,10 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/v1/quests?status=CLAIMED"
+  url: "{{baseUrl}}/api/v1/quests"
   headers:
     - name: Accept
       value: application/json, application/problem+json
-  params:
-    - name: status
-      value: CLAIMED
-      type: query
 
 runtime:
   scripts:
