@@ -6,7 +6,7 @@ Use [AGENTS.md](../AGENTS.md) as the shared project workflow for people and assi
 
 1. Read [RESUME](RESUME.md) and select one ready [story](BACKLOG.md). Inspect the branch and the implementation before relying on a handoff note. Reproduce the example that the story changes.
 2. Agree on one small, demonstrable slice. Ask the AI pair for a test case, design review, or debugging hypothesis as needed. Link the story and example so the assistant can work from the local contract.
-3. Use a failing behavior test where it clarifies a rule. Implement the smallest complete change, then review the diff for error behavior, scope and domain boundaries. Keep framework DTOs and validation at the HTTP edge. Use plain Java for quest rules and constructor injection for wiring.
+3. Use a failing behavior test where it clarifies a rule. Implement the smallest complete change, then review the diff for error behavior, scope and domain boundaries. Keep framework DTOs and validation at the HTTP edge. Keep each capability’s rules and adapters in its own packages as needed, use plain Java for domain rules, and use constructor injection for wiring. Place genuinely shared responsibilities only in an explicitly owned shared location.
 4. From `app/`, run `./mvnw --batch-mode --no-transfer-progress clean verify`. Record any blocked or skipped checks. Update setup instructions when a setup, startup or verification change affects the next contributor.
 5. Leave a short handoff with the story ID, what works, commands and outcomes, the remaining gate, and the next concrete step. Someone joining mid-project should be able to reproduce the current state in a single session.
 

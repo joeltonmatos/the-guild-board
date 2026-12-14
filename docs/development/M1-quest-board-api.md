@@ -21,7 +21,7 @@ Use plain Java tests for the quest transition, a focused check for overlapping c
 
 ## Acceptance demo
 
-Run the wrapper verification from `app/`. Start a fresh local process from the same directory.
+For the current PostgreSQL-backed app, first load configuration and start the database using the [README](../../README.md#local-development). Then run verification and start the app from `app/`. The evidence below records the earlier in-memory implementation.
 
 ```sh
 ./mvnw --batch-mode --no-transfer-progress clean verify
@@ -52,7 +52,7 @@ curl -si "$api/quests/$quest_id"
 curl -si "$api/quests?status=OPEN"
 ```
 
-Expect `200` with `OPEN` on the first read, `200` for the first claim, and `409` for the second claim. The final detail response still shows the Lantern Company. The final open list is `[]`.
+Expect `200` with `OPEN` on the first read, `200` for the first claim, and `409` for the second claim. The final detail response still shows the Lantern Company. The final open list excludes this quest; it is `[]` if no other open quests exist.
 
 ## Acceptance ledger
 

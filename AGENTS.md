@@ -3,7 +3,7 @@
 1. Read [README](README.md) and [RESUME](docs/RESUME.md). Match the active [roadmap](docs/ROADMAP.md) outcome to its [backlog](docs/BACKLOG.md) stories and owning plan.
 2. Inspect the files, build configuration, and tests relevant to the task. Read the guides under [Before editing](#before-editing) and use the [AI pairing guide](docs/AI-PAIRING.md) for implementation and review.
 3. Before implementing a milestone, create or refresh one local [development plan](docs/AI-PAIRING.md#development-plans). Keep work within the chosen story and preserve accepted rules and contracts. Add dependencies only when the selected work needs them.
-4. Keep quest rules independent of Spring and put HTTP validation and error mapping at the HTTP boundary. Keep the build, fixtures and instructions usable from this project directory alone.
+4. Organize business code and tests by owning capability. Give new capabilities their own domain, application and adapter packages as needed; place genuinely shared responsibilities in an explicit shared location. Keep domain rules independent of Spring and HTTP validation and error mapping at the HTTP boundary. Follow the [architecture](docs/ARCHITECTURE.md#package-layout) for dependencies between capabilities. Keep the build, fixtures and instructions usable from this project directory alone.
 5. Run applicable checks, review against the story's acceptance cases, and update the plan, affected instructions and RESUME with observed results, pending checks and the next step. Report local checks and host CI separately.
 
 ## Before editing

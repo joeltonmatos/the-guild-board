@@ -6,3 +6,8 @@ app/target/
 
 # Local API collection execution reports
 bruno/**/reports/
+
+# Local datasource configuration
+.env
+.env.*
+!.env.example
