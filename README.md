@@ -6,7 +6,7 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 ## Start here
 
-- **Join the POD.** Read the [overview](docs/OVERVIEW.md), find the active story in the [handoff](docs/RESUME.md), and take one test or implementation slice with a pairing partner.
+- **Join the POD.** Follow [your first contribution](CONTRIBUTING.md): set up the environment, try the demo, choose a small backlog slice with the POD, and open a pull request.
 - **Build a story.** Read its acceptance examples in the [backlog](docs/BACKLOG.md), the [domain and HTTP contract](docs/DOMAIN-DESIGN.md), and the active development plan. The [roadmap](docs/ROADMAP.md) shows the order.
 - **Work with an AI pair.** Start with [AGENTS.md](AGENTS.md). The [AI pairing guide](docs/AI-PAIRING.md) defines a local workflow and the assistant entry points.
 
@@ -14,7 +14,8 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 | Guide | Use it for |
 | --- | --- |
-| [Project instructions](AGENTS.md) | Contributor and assistant workflow |
+| [Contribution guide](CONTRIBUTING.md) | First session, story selection, planning, branches and pull requests |
+| [Project instructions](AGENTS.md) | Shared development rules and task-specific reading |
 | [Architecture](docs/ARCHITECTURE.md) | Modular monolith layout and dependency direction |
 | [Java and Spring guidelines](docs/JAVA-GUIDELINES.md) | Java design, wiring, and verification |
 | [HTTP API guidelines](docs/API-GUIDELINES.md) | HTTP conventions and compatibility |
@@ -42,10 +43,10 @@ java -version
 
 While the app runs, check it from a second terminal with `curl --fail --silent --show-error http://127.0.0.1:8080/actuator/health`. Expect `{"status":"UP"}`. If the port is taken, set `SERVER_PORT` when launching and use that port in the health URL. First use downloads Maven and dependencies. Quests reset when the application restarts.
 
-Required: JDK 25 and first-run network access to download Maven and dependencies. Select JDK 25 through `JAVA_HOME` and `PATH`; confirm both version commands above report Java 25. A separate Maven installation is unnecessary.
+Required: Git for contributing, JDK 25 and first-run network access to download Maven and dependencies. Select JDK 25 through `JAVA_HOME` and `PATH`; confirm both version commands above report Java 25. A separate Maven installation is unnecessary.
 
 From `app/`, use `./mvnw spotless:check` to check formatting without changing source and `./mvnw spotless:apply` to repair it. `clean verify` includes the formatting check.
 
-For IntelliJ IDEA, import `app/pom.xml`, select JDK 25 for the project SDK and Maven importer/runner, and use the Maven Wrapper. For VS Code, open this folder with Extension Pack for Java, select JDK 25, and import the Maven project under `app/`; Spring Boot Extension Pack is optional. Actual IDE import verification remains pending.
+For IntelliJ IDEA, import `app/pom.xml`, select JDK 25 for the project SDK and Maven importer/runner, and use the Maven Wrapper. For VS Code, open this folder with Extension Pack for Java, select JDK 25, and import the Maven project under `app/`; Spring Boot Extension Pack is optional. See [setup troubleshooting](docs/TECHNOLOGY.md#setup-troubleshooting) if the terminal and IDE disagree.
 
 The GitHub Actions workflow runs the same verification command with Temurin 25. For a nested copy in another repository, integrate the workflow into that repository's root `.github/workflows/` and adjust its working directory and cache paths.

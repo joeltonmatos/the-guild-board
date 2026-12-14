@@ -23,6 +23,8 @@ Official references for version checks
 are [Spring Boot 4.1](https://docs.spring.io/spring-boot/4.1/system-requirements.html), [Temurin 25](https://adoptium.net/temurin/releases/?version=25), [Maven Wrapper](https://maven.apache.org/tools/wrapper/), [Maven downloads](https://maven.apache.org/download.cgi),
 and [Spotless Maven](https://github.com/diffplug/spotless/tree/main/plugin-maven).
 
+For the first-session sequence and the path from a backlog item to a PR, use the [contribution guide](../CONTRIBUTING.md).
+
 ## Review the resolved build after setup
 
 1. Run `clean verify`, `help:effective-pom` and `dependency:tree` from `app/` using the wrapper. Review the build and
@@ -73,3 +75,18 @@ The shared file supplies the listed rules; formatting options it does not define
 layout, still come from the IDE's code style. To share additional IntelliJ options, export the project scheme through
 Editor → Code Style → scheme actions → Export → EditorConfig File, then retain only the relevant non-Java sections and
 review the changes. Actions on Save is a per-IDE setup step and is not enabled by `.editorconfig` itself.
+
+## Setup troubleshooting
+
+Run the README commands from `app/`; the wrapper and POM live there. Use `./mvnw` on macOS/Linux and `.\mvnw.cmd` in Windows PowerShell. First use needs network access to download Maven and dependencies.
+
+| Symptom | What to check |
+| --- | --- |
+| Java is missing or the build reports the wrong release | Install JDK 25, set `JAVA_HOME` to its installation directory, and put its `bin` on `PATH`. Reopen the terminal and check both `java -version` and the wrapper's `--version`. |
+| Terminal build passes but IDE import or tests fail | Import `app/pom.xml`; select JDK 25 for the project SDK, Maven importer and runner, and select the Maven Wrapper. Reload the Maven project. |
+| The wrapper cannot download Maven or dependencies | Check network access and your organization's proxy or certificate configuration. Share the failing download or error with your partner, omitting credentials. |
+| The server cannot bind port 8080 | Choose an available port with `SERVER_PORT` and update the health and demo URLs, or the selected Bruno environment's base URL. |
+| `clean verify` reports Java formatting errors | Run `./mvnw spotless:apply` from `app/`, review the diff and rerun verification. |
+| Quests disappear after restarting | This is the current in-memory behavior. Persistent PostgreSQL storage is planned; it is not required for today's setup. |
+
+If a problem remains, share the command, working directory relative to the project, Java/wrapper versions and relevant error with your pairing partner. Record a reproducible setup gap in the active plan and improve these instructions once the fix is verified.

@@ -16,7 +16,7 @@ The [domain guide](DOMAIN-DESIGN.md#http-contract) owns field rules, HTTP mappin
 
 ## Ideas for exploration
 
-These ideas have no milestone assignment.
+See the [roadmap](ROADMAP.md) for ideas selected for a milestone.
 
 | ID | Idea | Skill to practise |
 | --- | --- | --- |
