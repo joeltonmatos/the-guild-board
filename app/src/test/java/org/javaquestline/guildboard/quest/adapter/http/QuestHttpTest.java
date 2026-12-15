@@ -18,6 +18,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+@org.springframework.test.context.ActiveProfiles("test-memory")
+@org.springframework.context.annotation.Import(
+    org.javaquestline.guildboard.InMemoryTestConfiguration.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class QuestHttpTest {
   @LocalServerPort private int port;

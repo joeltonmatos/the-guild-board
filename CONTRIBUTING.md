@@ -6,12 +6,12 @@ Welcome to Java Questline. Start by running the quest board, then take one small
 
 1. Get repository access and its clone URL from the POD. Clone the repository with Git and open the project root containing this file. If the project lives inside a larger repository, navigate to this directory before following the commands.
 2. Read the [overview](docs/OVERVIEW.md) for the exercise and [current handoff](docs/RESUME.md) for what works and what is next.
-3. Install JDK 25 using your preferred distribution or version manager. Follow [local development](README.md#local-development) to check Java and the Maven Wrapper, run `clean verify`, and start the app. A separate Maven installation is unnecessary. The current application uses in-memory storage and needs no database or Docker.
-4. Import `app/pom.xml` in your IDE and select JDK 25 for both the project and Maven. Run a test from the IDE and compare with the wrapper result. See the [technology guide](docs/TECHNOLOGY.md#setup-troubleshooting) for common setup issues.
-5. Check health and follow the [quest API demo](docs/development/M1-quest-board-api.md#acceptance-demo): post, browse, read, claim, and observe a second claim conflict. Bruno is optional; the [collection guide](bruno/guild-board/coverage.md) explains its workflow. Restart the app and observe that the current in-memory board resets.
+3. Install JDK 25 using your preferred distribution or version manager. Follow [local development](README.md#local-development) to check Java and the Maven Wrapper, run `clean verify`, and start the app. A separate Maven installation is unnecessary. Start PostgreSQL through Compose for the app and demo. The fast verification suite can run without Docker.
+4. If you use an IDE, import `app/pom.xml` and select JDK 25 for both the project and Maven. Run a test from the IDE and compare with the wrapper result. See the [technology guide](docs/TECHNOLOGY.md#setup-troubleshooting) for common setup issues.
+5. Check health and follow the [quest API demo](docs/development/M1-quest-board-api.md#acceptance-demo): post, browse, read, claim, and observe a second claim conflict. Bruno is optional; the [collection guide](bruno/guild-board/coverage.md) explains its workflow. Restart the app and confirm the posted quest and its claim remain.
 6. Share any unclear step with your pairing partner. Record the command, expected result and observed result, omitting credentials and personal machine details. Fix documentation gaps in a small PR.
 
-For the first independent walkthrough, record the build, IDE and demo outcomes in the [quest API plan](docs/development/M1-quest-board-api.md#acceptance-ledger) and update the [handoff](docs/RESUME.md). Keep unperformed checks pending and distinguish local results from CI.
+For the first independent walkthrough, record the build, IDE and demo outcomes in the [PostgreSQL storage plan](docs/development/M2-postgresql-quest-storage.md#evidence-and-handoff) and update the [handoff](docs/RESUME.md). Keep unperformed checks pending and distinguish local results from CI.
 
 ## Choose and plan a contribution
 

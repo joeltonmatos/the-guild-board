@@ -14,10 +14,10 @@ Facilitator and party are roles in the exercise. The API accepts a party name du
 
 ## First release
 
-The baseline is one loopback-only Spring Boot API with in-memory storage. It has a project-local build, documented setup, deterministic tests and a quest board demo. Storage starts empty on each process start. The [domain guide](DOMAIN-DESIGN.md) defines the accepted behavior.
+The baseline is one loopback-only Spring Boot API with PostgreSQL storage. It has a project-local build, documented setup, deterministic tests and a quest board demo. A new database starts empty; quests survive restarts while its data volume is retained. The [domain guide](DOMAIN-DESIGN.md) defines the accepted behavior.
 
-The baseline excludes account management, authentication, web UI, persistent storage, Docker, external services, runtime AI and public hosting.
+The baseline excludes account management, authentication, web UI, additional external integrations, runtime AI and public hosting.
 
 ## Validation
 
-Ask a participant who did not build the starter to follow the project instructions from a clean checkout. They should be able to run the tests and reproduce the demo, including the losing claim, the claimed quest detail, and the empty open list. Capture any setup gap in the active plan, fix the onboarding instructions and rerun the affected steps. Use [RESUME](RESUME.md) to record the next small contribution.
+Ask a participant who did not build the starter to follow the project instructions from a clean checkout. They should be able to run the tests and reproduce the demo, including the losing claim, the claimed quest detail, removal from the open list, and persistence after restarting. Capture any setup gap in the active plan, fix the onboarding instructions and rerun the affected steps. Use [RESUME](RESUME.md) to record the next small contribution.

@@ -8,7 +8,7 @@ This guide defines the quest board behavior and HTTP contract. See the [quest AP
 - A new quest is `OPEN` with `claimedBy: null`. The first successful claim changes it to `CLAIMED` and records the party display name. A party name is descriptive data.
 - At most one claim succeeds for a quest, including overlapping requests. A subsequent claim, including one from the same party, returns a conflict and preserves the first claim.
 - The open board lists only open quests in posting order. Reading by ID returns an existing quest in either state. Both reads leave the quest untouched.
-- The process starts with an empty board. Quest data lives in memory for that process.
+- A newly initialized database starts with an empty board. Quest data persists in PostgreSQL across application and database-container restarts while its data volume is retained. Process-local data from the earlier in-memory implementation is not migrated.
 
 ## HTTP contract
 

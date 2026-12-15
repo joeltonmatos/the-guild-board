@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+@org.springframework.test.context.ActiveProfiles("test-memory")
+@org.springframework.context.annotation.Import(
+    org.javaquestline.guildboard.InMemoryTestConfiguration.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HealthHttpTest {
   private static final Duration HTTP_TIMEOUT = Duration.ofSeconds(5);
