@@ -1,0 +1,18 @@
+info:
+  name: Get quest
+  type: http
+  seq: 4
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests/{{manualQuestId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestId to a quest UUID. Expect 200 and the current quest.
+  When claimed, the response includes activeAttemptId for release.

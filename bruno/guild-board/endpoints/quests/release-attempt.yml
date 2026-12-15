@@ -1,0 +1,19 @@
+info:
+  name: Release attempt
+  type: http
+  seq: 6
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{manualQuestId}}/attempts/{{manualAttemptId}}/release"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestId and manualAttemptId to the quest and its active attempt. Expect 200 with the reopened quest.
+  Keep the attempt ID if you want to report on it after release.

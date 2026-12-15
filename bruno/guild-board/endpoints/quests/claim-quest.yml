@@ -1,0 +1,27 @@
+info:
+  name: Claim quest
+  type: http
+  seq: 5
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{manualQuestId}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyName": "{{manualPartyName}}"
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestId and manualPartyName. Expect 200 with activeAttemptId, or 409 if already claimed.
+  Save the returned attempt ID as manualAttemptId for release or reporting.

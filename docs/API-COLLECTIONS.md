@@ -14,7 +14,7 @@ When an endpoint, schema, validation rule, status, error or authentication behav
 
 1. Update the accepted contract and application HTTP checks together.
 2. Inventory the maintained collection and read its complete structure before editing. Map method/path to requests and identify inherited scripts, auth, variable and ordering effects.
-3. Update affected executable examples and scenarios; preserve custom workflows. Record coverage, exclusions and the source contract revision/hash beside the collection.
+3. Update the standalone request under `endpoints/<capability>/` and any affected executable scenarios. Keep one standalone request per method and route. Preserve custom workflows and keep their runtime captures separate from manual inputs. Record both kinds of coverage and the source contract revision or hash beside the collection.
 4. Validate syntax/schema and use the available compatible Bruno tooling. Run authorized local scenarios and report remote or unavailable checks separately. Include contract, application tests and collection changes in the same review when a maintained collection exists.
 
 The maintained application collection is [bruno/guild-board](../bruno/guild-board/coverage.md). The supplied example remains reference material. Environment files must include local, dev, stage and prod, with unconfigured remote origins represented by `.invalid` placeholders.

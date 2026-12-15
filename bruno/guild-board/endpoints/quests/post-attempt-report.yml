@@ -1,0 +1,28 @@
+info:
+  name: Record attempt report
+  type: http
+  seq: 7
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{manualQuestId}}/attempts/{{manualAttemptId}}/report"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "outcome": "SUCCESS",
+        "account": "Silenced the bell beneath the marsh."
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestId and manualAttemptId to the quest and an ended attempt. Edit the JSON body.
+  Outcomes are SUCCESS, PARTIAL_SUCCESS and FAILURE. Expect 201 on creation.

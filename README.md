@@ -27,7 +27,7 @@ Start PostgreSQL and the application with the commands below. Existing quests re
 
 Post **The Bell Beneath the Marsh**, see it on the open board, and claim it for **The Lantern Company**. A second party receives HTTP `409`. Read the quest by ID to confirm the first party kept the claim, then refresh the open board. The [quest API demo](docs/development/M1-quest-board-api.md#acceptance-demo) includes the commands.
 
-For Bruno, open `bruno/guild-board/` and select `local`. See the [collection guide](bruno/guild-board/coverage.md) for read-only checks, the complete workflow, environments and execution evidence.
+For Bruno, open `bruno/guild-board/` and select `local`. Use **Endpoints** to run an operation on its own, or select a test folder for checked examples. See the [collection guide](bruno/guild-board/coverage.md) for inputs and commands.
 
 ## Local development
 

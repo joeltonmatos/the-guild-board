@@ -1,0 +1,30 @@
+info:
+  name: Post quest
+  type: http
+  seq: 1
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "The Bell Beneath the Marsh",
+        "description": "Find out why the hidden bell rings at dusk.",
+        "region": "Marsh",
+        "difficulty": "HARD"
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Creates a quest. Edit the JSON body before sending. Region and difficulty are optional.
+  Expect 201, a Location header and the new quest ID. Save that ID as manualQuestId for later requests.

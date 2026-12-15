@@ -1,0 +1,22 @@
+info:
+  name: List party claims
+  type: http
+  seq: 3
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests/claimed?partyName={{manualPartyName}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+  params:
+    - name: partyName
+      value: "{{manualPartyName}}"
+      type: query
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualPartyName to the party display name or edit the partyName query parameter.
+  With the CLI, keep the query parameter in the URL too. Expect 200 with active claims or an empty array.
