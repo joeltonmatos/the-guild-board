@@ -42,7 +42,21 @@ Keep genuinely shared infrastructure or stable concepts in an explicitly named s
 
 Use the [Java guidelines](JAVA-GUIDELINES.md) for implementation practices and the [HTTP guidelines](API-GUIDELINES.md) for transport conventions.
 
+## Registered guild and parties
+
+The [guild quest design](EPISODE-2-DESIGN.md) adds separate ownership in the same application. The table describes the target boundaries.
+
+| Capability | Owns | Collaboration |
+| --- | --- | --- |
+| `guild` | Guild identity, class catalog, and adventurer registrations | Exposes adventurer and guild identity through narrow application queries. |
+| `party` | Roster membership, rank, and active capacity for registered parties | Resolves members through the guild contract. Serializes roster changes with claim admission for a party. |
+| `quest` | Posting, board availability, attempts, reports, and quest earnings queries | Uses party application operations for claim admission and release. It exposes quest history and earnings by party ID. |
+
+Keep capability dependencies acyclic. Preserve the name-based coordination path for v1. For guild claims, reuse the quest-first lock order, then serialize on registered-party identity. Evaluate deadline, capacity, rank, and roster after the relevant locks. Admission and attempt creation commit together. Releasing or resolving an attempt frees its party slot in the same transaction. The party capability may hold an active reservation by attempt ID to coordinate roster changes and capacity. Durable outcome and gold history remain owned by the quest capability.
+
 ## Claim flow
+
+The v1 claim path starts with a party name.
 
 1. The HTTP adapter validates the ID and party name.
 2. The use case requests an atomic update for that quest. An unknown ID produces the missing-quest outcome.

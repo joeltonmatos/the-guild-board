@@ -50,6 +50,8 @@ The first delivery is a loopback-only Spring Boot API with PostgreSQL storage. I
 
 The baseline excludes account management, authentication, web UI, additional external integrations, runtime AI and public hosting.
 
+The [roadmap](ROADMAP.md) groups the implemented quest board and the planned guild workflow. See the [guild quest design](EPISODE-2-DESIGN.md) for the facilitator, registered party, and quest outcome flow.
+
 ## Validation
 
 Ask a participant who did not build the starter to follow the project instructions from a clean checkout. They should be able to run the tests and reproduce the demo, including the losing claim, the claimed quest detail, removal from the open list, and persistence after restarting. Capture any setup gap in the active plan, fix the onboarding instructions and rerun the affected steps. Use [RESUME](RESUME.md) to record the next small contribution.
