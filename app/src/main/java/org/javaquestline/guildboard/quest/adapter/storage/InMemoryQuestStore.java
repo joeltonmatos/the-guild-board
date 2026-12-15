@@ -2,6 +2,7 @@ package org.javaquestline.guildboard.quest.adapter.storage;
 
 import static org.javaquestline.guildboard.quest.domain.QuestHistoryException.Reason.*;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -14,6 +15,7 @@ import org.javaquestline.guildboard.quest.application.QuestNotFound;
 import org.javaquestline.guildboard.quest.application.QuestStore;
 import org.javaquestline.guildboard.quest.domain.Quest;
 import org.javaquestline.guildboard.quest.domain.QuestAttempt;
+import org.javaquestline.guildboard.quest.domain.QuestEdit;
 import org.javaquestline.guildboard.quest.domain.QuestHistoryException;
 import org.javaquestline.guildboard.quest.domain.QuestReport;
 
@@ -29,9 +31,9 @@ public final class InMemoryQuestStore implements QuestStore {
   }
 
   @Override
-  public synchronized List<Quest> findOpen(OpenQuestFilter filter) {
+  public synchronized List<Quest> findOpen(OpenQuestFilter filter, Instant now) {
     return quests.values().stream()
-        .filter(q -> q.activeAttempt() == null)
+        .filter(q -> q.availableAt(now))
         .filter(q -> filter.region() == null || filter.region().equalsIgnoreCase(q.region()))
         .filter(q -> filter.difficulty() == null || filter.difficulty() == q.difficulty())
         .toList();
@@ -48,12 +50,21 @@ public final class InMemoryQuestStore implements QuestStore {
   }
 
   @Override
-  public synchronized Quest claim(UUID id, UUID attemptId, String partyName, Instant startedAt) {
-    var claimed = requireQuest(id).claim(attemptId, partyName, startedAt);
+  public synchronized Quest claim(UUID id, UUID attemptId, String partyName, Clock clock) {
+    var claimed = requireQuest(id).claim(attemptId, partyName, clock.instant());
+    Quest.requirePartyCapacity(
+        quests.values().stream().filter(q -> partyName.equals(q.claimedBy())).count());
     if (attempts.putIfAbsent(attemptId, claimed.activeAttempt()) != null)
       throw new IllegalStateException("Attempt ID already exists");
     quests.put(id, claimed);
     return claimed;
+  }
+
+  @Override
+  public synchronized Quest edit(UUID id, QuestEdit edit, Clock clock) {
+    var updated = edit.apply(requireQuest(id), clock.instant());
+    quests.put(id, updated);
+    return updated;
   }
 
   @Override

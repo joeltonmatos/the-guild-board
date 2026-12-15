@@ -24,12 +24,9 @@ See the [roadmap](ROADMAP.md) for ideas selected for a milestone.
 | GB-102 | List claimed quests for a party. | Read contracts and entity relationships | Yes |
 | GB-103 | Release a claim so another party can take it. Represent each playthrough as a distinct attempt with a party, a start, and an end. Keep at most one active attempt per quest. | State transitions and historical records | Yes |
 | GB-104 | Record how a quest attempt ended. A report can record `SUCCESS`, `PARTIAL_SUCCESS`, or `FAILURE`, a short account, and the time it was recorded. The Lantern Company can succeed at silencing the bell and still record a character death in its account. | Workflow and outcome modeling | Yes |
-| GB-105 | Add deadlines that stop claims once a quest has expired. | Clock injection and boundary tests | No |
-| GB-106 | Limit the number of active quests a party can hold. | Invariants across records | No |
-| GB-107 | Award reputation once for each completed quest. | Idempotency | No |
-| GB-108 | Require parties to complete prerequisite quests. | Dependency rules and test fixtures | No |
-| GB-109 | Show a quest's timeline. | History and read models | No |
+| GB-105 | Add deadlines that stop claims once a quest has expired. | Clock injection and boundary tests | Yes |
+| GB-106 | Limit a party to three active quests. Releasing a claim frees a slot. | Invariants across records | Yes |
+| GB-107 | Let a quest advertise an optional prize description. | Optional quest metadata | Yes |
 | GB-110 | Exercise and diagnose concurrent HTTP claims with a repeatable scenario. | Concurrency verification of the baseline's existing one-winner rule | Yes |
 | GB-111 | Store quests in PostgreSQL. Verify the same HTTP contract, data surviving a restart, and one winner under concurrent claims. | Persistence, migrations, and transactions | Yes |
-| GB-112 | Generate a quest draft with a title and description. A facilitator reviews the draft and publishes it through the ordinary quest validation. | AI-assisted authoring and human review | No |
-| GB-113 | Edit the title or description of an open quest. | Partial updates and state rules | No |
+| GB-113 | Edit the title, description, region, difficulty, claim deadline or prize of a quest with no active attempt. | Partial updates and state rules | Yes |

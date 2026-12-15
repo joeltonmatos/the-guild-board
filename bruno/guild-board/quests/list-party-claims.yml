@@ -6,13 +6,13 @@ info:
     - quests
 http:
   method: GET
-  url: "{{baseUrl}}/api/v1/quests/claimed?partyName=The%20Lantern%20Company"
+  url: "{{baseUrl}}/api/v1/quests/claimed?partyName={{workflowPartyQuery}}"
   headers:
     - name: Accept
       value: application/json, application/problem+json
   params:
     - name: partyName
-      value: "The Lantern Company"
+      value: "{{workflowParty}}"
       type: query
 runtime:
   scripts:

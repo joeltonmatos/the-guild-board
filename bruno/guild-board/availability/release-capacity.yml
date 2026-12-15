@@ -1,0 +1,29 @@
+info:
+  name: Release and free one slot
+  type: http
+  seq: 10
+  tags:
+    - availability
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{capQuest1}}/attempts/{{capAttempt}}/release"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("capAttempt")) throw new Error("Claim the first quest first");
+    - type: tests
+      code: |-
+        test("Release and free one slot", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("OPEN");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run this scenario folder in order against a disposable local database.

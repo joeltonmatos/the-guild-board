@@ -18,7 +18,7 @@ http:
     type: json
     data: |-
       {
-        "partyName": "The Lantern Company"
+        "partyName": "{{workflowParty}}"
       }
 runtime:
   scripts:

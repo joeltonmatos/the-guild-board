@@ -4,6 +4,7 @@ import static org.javaquestline.guildboard.quest.domain.QuestHistoryException.Re
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +13,9 @@ import org.javaquestline.guildboard.quest.application.OpenQuestFilter;
 import org.javaquestline.guildboard.quest.application.QuestNotFound;
 import org.javaquestline.guildboard.quest.application.QuestStore;
 import org.javaquestline.guildboard.quest.domain.Quest;
+import org.javaquestline.guildboard.quest.domain.QuestAlreadyClaimed;
+import org.javaquestline.guildboard.quest.domain.QuestAttempt;
+import org.javaquestline.guildboard.quest.domain.QuestEdit;
 import org.javaquestline.guildboard.quest.domain.QuestHistoryException;
 import org.javaquestline.guildboard.quest.domain.QuestReport;
 import org.springframework.transaction.annotation.Isolation;
@@ -32,26 +36,21 @@ public class JpaQuestStore implements QuestStore {
 
   @Override
   @Transactional(readOnly = true)
-  public List<Quest> findOpen(OpenQuestFilter filter) {
+  public List<Quest> findOpen(OpenQuestFilter filter, Instant now) {
     var hql =
         new StringBuilder(
             """
         select q from QuestEntity q
         where not exists (select a.id from QuestAttemptEntity a where a.questId = q.id and a.endedAt is null)
+        and (q.claimDeadline is null or q.claimDeadline > :now)
         """);
     if (filter.region() != null) hql.append(" and lower(q.region) = lower(:region)");
     if (filter.difficulty() != null) hql.append(" and q.difficulty = :difficulty");
     hql.append(" order by q.postingOrder");
-    var query = entities.createQuery(hql.toString(), QuestEntity.class);
+    var query = entities.createQuery(hql.toString(), QuestEntity.class).setParameter("now", now);
     if (filter.region() != null) query.setParameter("region", filter.region());
     if (filter.difficulty() != null) query.setParameter("difficulty", filter.difficulty());
     return query.getResultList().stream().map(q -> q.toDomain(null)).toList();
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public List<Quest> findOpen() {
-    return findOpen(OpenQuestFilter.ALL);
   }
 
   @Override
@@ -83,8 +82,32 @@ public class JpaQuestStore implements QuestStore {
   }
 
   @Override
-  public Quest claim(UUID id, UUID attemptId, String partyName, Instant startedAt) {
+  public Quest claim(UUID id, UUID attemptId, String partyName, Clock clock) {
     var quest = requireQuest(id, LockModeType.PESSIMISTIC_WRITE);
+    if (findActiveAttempt(id) != null) throw new QuestAlreadyClaimed();
+    lockParty(partyName);
+    var claimed = quest.toDomain(null).claim(attemptId, partyName, clock.instant());
+    var count =
+        entities
+            .createQuery(
+                "select count(a) from QuestAttemptEntity a where a.partyName = :party and a.endedAt is null",
+                Long.class)
+            .setParameter("party", partyName)
+            .getSingleResult();
+    Quest.requirePartyCapacity(count);
+    entities.persist(new QuestAttemptEntity(claimed.activeAttempt()));
+    return claimed;
+  }
+
+  @Override
+  public Quest edit(UUID id, QuestEdit edit, Clock clock) {
+    var quest = requireQuest(id, LockModeType.PESSIMISTIC_WRITE);
+    var updated = edit.apply(quest.toDomain(findActiveAttempt(id)), clock.instant());
+    quest.applyPosting(updated);
+    return updated;
+  }
+
+  private QuestAttempt findActiveAttempt(UUID id) {
     var active =
         entities
             .createQuery(
@@ -92,19 +115,31 @@ public class JpaQuestStore implements QuestStore {
                 QuestAttemptEntity.class)
             .setParameter("id", id)
             .getSingleResultOrNull();
-    var claimed =
-        quest
-            .toDomain(active == null ? null : active.toDomain())
-            .claim(attemptId, partyName, startedAt);
-    entities.persist(new QuestAttemptEntity(claimed.activeAttempt()));
-    return claimed;
+    return active == null ? null : active.toDomain();
+  }
+
+  private void lockParty(String partyName) {
+    // The caller holds the quest row first. Keep both locks until the attempt write commits.
+    entities
+        .createNativeQuery(
+            "INSERT INTO quest_party_claim_locks (party_name) VALUES (:party) ON CONFLICT DO NOTHING")
+        .setParameter("party", partyName)
+        .executeUpdate();
+    entities
+        .createNativeQuery(
+            "SELECT party_name FROM quest_party_claim_locks WHERE party_name = :party FOR UPDATE",
+            String.class)
+        .setParameter("party", partyName)
+        .getSingleResult();
   }
 
   @Override
   public Quest release(UUID id, UUID attemptId, Instant endedAt) {
     var quest = requireQuest(id, LockModeType.PESSIMISTIC_WRITE);
     var attempt = requireAttempt(id, attemptId);
-    attempt.applyEnd(attempt.toDomain().end(endedAt));
+    var ended = attempt.toDomain().end(endedAt);
+    lockParty(ended.partyName());
+    attempt.applyEnd(ended);
     return quest.toDomain(null);
   }
 

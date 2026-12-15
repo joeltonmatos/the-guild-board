@@ -242,6 +242,85 @@ class QuestHttpTest {
     assertThat(ids(get("/claimed?partyName=Mapmakers"))).containsExactly(b);
   }
 
+  @Test
+  void editsPostingFieldsAtomicallyWithOptionalClearing() throws Exception {
+    var posted =
+        post(
+            "",
+            """
+        {"title":"Bell","description":"Initial posting","region":"Marsh","difficulty":"EASY",
+         "claimDeadline":"2099-01-01T02:00:00+02:00","prize":" 40 gold pieces "}
+        """);
+    assertThat(posted.statusCode()).isEqualTo(201);
+    var initial = body(posted);
+    var id = initial.get("id").asText();
+    var path = "/" + id;
+    assertThat(initial.get("prize").asText()).isEqualTo("40 gold pieces");
+    assertThat(initial.get("claimDeadline").asText()).isEqualTo("2099-01-01T00:00:00Z");
+    for (var invalid :
+        List.of(
+            "{}",
+            "[]",
+            "{\"title\":null}",
+            "{\"description\":\" \"}",
+            "{\"prize\":20}",
+            "{\"status\":\"OPEN\"}",
+            "{\"title\":\"Changed\",\"claimDeadline\":\"2000-01-01T00:00:00Z\"}")) {
+      problem(send("PATCH", path, invalid), 400, "invalid_request");
+      assertThat(body(get(path))).isEqualTo(initial);
+    }
+    problem(
+        post("", "{\"title\":\"Bell\",\"description\":\"Test\",\"prize\":\" \"}"),
+        400,
+        "invalid_request");
+    problem(
+        post("", "{\"title\":\"Bell\",\"description\":\"Test\",\"claimDeadline\":\"yesterday\"}"),
+        400,
+        "invalid_request");
+    var edited =
+        send(
+            "PATCH",
+            path,
+            """
+        {"title":" New bell ","region":"Forest","difficulty":"HARD","claimDeadline":null,"prize":null}
+        """);
+    assertThat(edited.statusCode()).isEqualTo(200);
+    var current = body(edited);
+    assertThat(current.get("title").asText()).isEqualTo("New bell");
+    assertThat(current.get("description")).isEqualTo(initial.get("description"));
+    assertThat(current.get("createdAt")).isEqualTo(initial.get("createdAt"));
+    assertThat(current.has("claimDeadline")).isFalse();
+    assertThat(current.has("prize")).isFalse();
+    assertThat(ids(get("?region=Forest&difficulty=HARD"))).contains(id);
+    assertThat(ids(get("?region=Marsh"))).doesNotContain(id);
+    assertThat(post(path + "/claim", "{\"partyName\":\"Editors\"}").statusCode()).isEqualTo(200);
+    problem(send("PATCH", path, "{\"title\":\"Too late\"}"), 409, "quest_not_editable");
+    assertThat(body(get(path)).get("title").asText()).isEqualTo("New bell");
+  }
+
+  @Test
+  void limitsPartyToThreeClaimsAndReleaseFreesOneSlot() throws Exception {
+    var quests = new ArrayList<String>();
+    for (int i = 0; i < 4; i++) {
+      var posted = post("", "{\"title\":\"Capacity quest\",\"description\":\"Test party limit\"}");
+      assertThat(posted.statusCode()).isEqualTo(201);
+      quests.add("/" + body(posted).get("id").asText());
+    }
+    var party = "{\"partyName\":\" Capacity Party \"}";
+    String attempt = null;
+    for (int i = 0; i < 3; i++) {
+      var claim = post(quests.get(i) + "/claim", party);
+      assertThat(claim.statusCode()).isEqualTo(200);
+      if (i == 0) attempt = body(claim).get("activeAttemptId").asText();
+    }
+    problem(post(quests.getLast() + "/claim", party), 409, "party_quest_limit_reached");
+    assertThat(body(get(quests.getLast())).get("status").asText()).isEqualTo("OPEN");
+    assertThat(post(quests.getFirst() + "/attempts/" + attempt + "/release", null).statusCode())
+        .isEqualTo(200);
+    assertThat(post(quests.getLast() + "/claim", party).statusCode()).isEqualTo(200);
+    assertThat(ids(get("/claimed?partyName=Capacity%20Party"))).hasSize(3);
+  }
+
   private HttpResponse<String> get(String path) throws Exception {
     return send("GET", path, null);
   }
@@ -250,7 +329,7 @@ class QuestHttpTest {
     return send("POST", path, payload);
   }
 
-  private HttpResponse<String> send(String method, String path, String payload) throws Exception {
+  HttpResponse<String> send(String method, String path, String payload) throws Exception {
     var request =
         HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/quests" + path))
             .timeout(Duration.ofSeconds(5));

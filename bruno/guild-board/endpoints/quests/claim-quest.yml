@@ -23,5 +23,5 @@ settings:
   timeout: 10000
   followRedirects: false
 docs: |-
-  Set manualQuestId and manualPartyName. Expect 200 with activeAttemptId, or 409 if already claimed.
+  Set manualQuestId and manualPartyName. Expect 200 with activeAttemptId, or 409 if already claimed, expired or the party already holds three active quests.
   Save the returned attempt ID as manualAttemptId for release or reporting.

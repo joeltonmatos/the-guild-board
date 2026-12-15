@@ -20,11 +20,13 @@ http:
         "title": "The Bell Beneath the Marsh",
         "description": "Find out why the hidden bell rings at dusk.",
         "region": "Marsh",
-        "difficulty": "HARD"
+        "difficulty": "HARD",
+        "prize": "40 gold pieces"
       }
 settings:
   timeout: 10000
   followRedirects: false
 docs: |-
-  Creates a quest. Edit the JSON body before sending. Region and difficulty are optional.
+  Creates a quest. Edit the JSON body before sending. Region, difficulty, claimDeadline and prize are optional.
+  To set a claim deadline, add a future ISO 8601 timestamp with an offset.
   Expect 201, a Location header and the new quest ID. Save that ID as manualQuestId for later requests.

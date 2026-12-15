@@ -1,0 +1,41 @@
+info:
+  name: Post a quest with a short deadline
+  type: http
+  seq: 12
+  tags:
+    - availability
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Last ferry",
+        "description": "Catch the ferry before it leaves.",
+        "claimDeadline": "{{timedDeadline}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("timedQuest", "");
+        bru.setVar("timedDeadline", new Date(Date.now() + 2500).toISOString());
+    - type: tests
+      code: |-
+        test("Post a quest with a short deadline", () => {
+          expect(res.status).to.equal(201);
+          expect(Date.parse(res.body.claimDeadline)).to.equal(Date.parse(bru.getVar("timedDeadline")));
+          bru.setVar("timedQuest", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run this scenario folder in order against a disposable local database.

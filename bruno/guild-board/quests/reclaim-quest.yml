@@ -16,7 +16,7 @@ http:
   body:
     type: json
     data: |-
-      {"partyName": "The Stonebridge Circle"}
+      {"partyName": "{{workflowOtherParty}}"}
 runtime:
   scripts:
     - type: before-request

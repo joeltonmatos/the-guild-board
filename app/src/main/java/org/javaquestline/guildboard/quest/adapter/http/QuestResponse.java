@@ -14,7 +14,9 @@ public record QuestResponse(
     String claimedBy,
     @JsonInclude(JsonInclude.Include.NON_NULL) UUID activeAttemptId,
     @JsonInclude(JsonInclude.Include.NON_NULL) String region,
-    @JsonInclude(JsonInclude.Include.NON_NULL) Quest.Difficulty difficulty) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) Quest.Difficulty difficulty,
+    @JsonInclude(JsonInclude.Include.NON_NULL) Instant claimDeadline,
+    @JsonInclude(JsonInclude.Include.NON_NULL) String prize) {
   static QuestResponse from(Quest quest) {
     return new QuestResponse(
         quest.id(),
@@ -25,6 +27,8 @@ public record QuestResponse(
         quest.claimedBy(),
         quest.activeAttempt() == null ? null : quest.activeAttempt().id(),
         quest.region(),
-        quest.difficulty());
+        quest.difficulty(),
+        quest.claimDeadline(),
+        quest.prize());
   }
 }

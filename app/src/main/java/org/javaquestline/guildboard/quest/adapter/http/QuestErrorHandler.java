@@ -2,6 +2,7 @@ package org.javaquestline.guildboard.quest.adapter.http;
 
 import org.javaquestline.guildboard.quest.application.QuestNotFound;
 import org.javaquestline.guildboard.quest.domain.QuestAlreadyClaimed;
+import org.javaquestline.guildboard.quest.domain.QuestAvailabilityException;
 import org.javaquestline.guildboard.quest.domain.QuestHistoryException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,22 @@ class QuestErrorHandler extends ResponseEntityExceptionHandler {
           case ATTEMPT_ACTIVE -> "quest_attempt_active";
           case REPORT_EXISTS -> "quest_report_exists";
           case REPORT_NOT_FOUND -> "quest_report_not_found";
+        };
+    return ResponseEntity.status(status).body(problem(status, code, exception.getMessage()));
+  }
+
+  @ExceptionHandler(QuestAvailabilityException.class)
+  ResponseEntity<Object> availabilityError(QuestAvailabilityException exception) {
+    var status =
+        exception.reason() == QuestAvailabilityException.Reason.INVALID_DEADLINE
+            ? HttpStatus.BAD_REQUEST
+            : HttpStatus.CONFLICT;
+    var code =
+        switch (exception.reason()) {
+          case INVALID_DEADLINE -> "invalid_request";
+          case EXPIRED -> "quest_expired";
+          case PARTY_LIMIT -> "party_quest_limit_reached";
+          case NOT_EDITABLE -> "quest_not_editable";
         };
     return ResponseEntity.status(status).body(problem(status, code, exception.getMessage()));
   }

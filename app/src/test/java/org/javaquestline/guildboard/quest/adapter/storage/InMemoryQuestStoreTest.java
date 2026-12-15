@@ -2,15 +2,20 @@ package org.javaquestline.guildboard.quest.adapter.storage;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.*;
+import org.javaquestline.guildboard.quest.application.OpenQuestFilter;
 import org.javaquestline.guildboard.quest.application.QuestNotFound;
 import org.javaquestline.guildboard.quest.domain.*;
 import org.junit.jupiter.api.Test;
 
 class InMemoryQuestStoreTest {
+  private static final Clock CLOCK = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC);
+
   private Quest quest(int number) {
     return Quest.post(new UUID(0, number), "Quest " + number, "Description", Instant.EPOCH);
   }
@@ -22,12 +27,11 @@ class InMemoryQuestStoreTest {
     var second = quest(1);
     store.add(first);
     store.add(second);
-    var snapshot = store.findOpen();
-    store.claim(first.id(), UUID.randomUUID(), "The Lantern Company", Instant.EPOCH);
+    var snapshot = store.findOpen(OpenQuestFilter.ALL, CLOCK.instant());
+    store.claim(first.id(), UUID.randomUUID(), "The Lantern Company", CLOCK);
     assertThat(snapshot).containsExactly(first, second);
-    assertThat(store.findOpen()).containsExactly(second);
-    assertThatThrownBy(
-            () -> store.claim(new UUID(0, 3), UUID.randomUUID(), "Another party", Instant.EPOCH))
+    assertThat(store.findOpen(OpenQuestFilter.ALL, CLOCK.instant())).containsExactly(second);
+    assertThatThrownBy(() -> store.claim(new UUID(0, 3), UUID.randomUUID(), "Another party", CLOCK))
         .isInstanceOf(QuestNotFound.class);
   }
 
@@ -51,9 +55,7 @@ class InMemoryQuestStoreTest {
                     throw new TimeoutException();
                   }
                   try {
-                    return store
-                        .claim(quest.id(), UUID.randomUUID(), party, Instant.EPOCH)
-                        .claimedBy();
+                    return store.claim(quest.id(), UUID.randomUUID(), party, CLOCK).claimedBy();
                   } catch (QuestAlreadyClaimed exception) {
                     return null;
                   }
@@ -74,7 +76,7 @@ class InMemoryQuestStoreTest {
       assertThat(winners).hasSize(1);
       assertThat(store.findById(quest.id()).orElseThrow().claimedBy())
           .isEqualTo(winners.getFirst());
-      assertThat(store.findOpen()).isEmpty();
+      assertThat(store.findOpen(OpenQuestFilter.ALL, CLOCK.instant())).isEmpty();
     }
   }
 }
