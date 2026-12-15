@@ -1,0 +1,37 @@
+info:
+  name: Record the ended attempt outcome
+  type: http
+  seq: 14
+  tags:
+    - quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{questId}}/attempts/{{attemptId}}/report"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {"outcome": "SUCCESS", "account": "Silenced the bell. A character died during the escape."}
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) throw new Error("Run Post a quest first");
+        if (!bru.getVar("attemptId")) throw new Error("Run Claim the quest first");
+    - type: tests
+      code: |-
+        test("Record the ended attempt outcome", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.attemptId).to.equal(bru.getVar("attemptId"));
+          expect(res.body.outcome).to.equal("SUCCESS");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run in sequence after posting. The workflow uses runtime IDs from the current run.

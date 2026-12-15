@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 import org.javaquestline.guildboard.quest.domain.Quest;
+import org.javaquestline.guildboard.quest.domain.QuestAttempt;
 
 @Entity
 @Table(name = "quests")
@@ -25,12 +26,12 @@ class QuestEntity {
   @Column(name = "created_at", nullable = false)
   private Instant createdAt;
 
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false, length = 16)
-  private Quest.Status status;
+  @Column(length = 80)
+  private String region;
 
-  @Column(name = "claimed_by", length = 80)
-  private String claimedBy;
+  @Enumerated(EnumType.STRING)
+  @Column(length = 16)
+  private Quest.Difficulty difficulty;
 
   protected QuestEntity() {}
 
@@ -39,16 +40,11 @@ class QuestEntity {
     title = quest.title();
     description = quest.description();
     createdAt = quest.createdAt();
-    status = quest.status();
-    claimedBy = quest.claimedBy();
+    region = quest.region();
+    difficulty = quest.difficulty();
   }
 
-  Quest toDomain() {
-    return new Quest(id, title, description, createdAt, status, claimedBy);
-  }
-
-  void applyClaim(Quest claimed) {
-    status = claimed.status();
-    claimedBy = claimed.claimedBy();
+  Quest toDomain(QuestAttempt activeAttempt) {
+    return new Quest(id, title, description, createdAt, region, difficulty, activeAttempt);
   }
 }

@@ -14,44 +14,44 @@ class QuestTest {
           "Silence the bell",
           Instant.parse("2026-12-08T16:00:00Z"));
 
+  private final UUID attemptId = UUID.randomUUID();
+
   @Test
-  void claimCreatesANewStateAndPreservesPostingDetails() {
-    var claimed = open.claim("The Lantern Company");
+  void claimCreatesAnAttemptAndPreservesThePosting() {
+    var claimed = open.claim(attemptId, "The Lantern Company", open.createdAt());
     assertThat(open.status()).isEqualTo(Quest.Status.OPEN);
     assertThat(open.claimedBy()).isNull();
-    assertThat(claimed)
+    assertThat(claimed.status()).isEqualTo(Quest.Status.CLAIMED);
+    assertThat(claimed.activeAttempt())
         .isEqualTo(
-            new Quest(
-                open.id(),
-                open.title(),
-                open.description(),
-                open.createdAt(),
-                Quest.Status.CLAIMED,
-                "The Lantern Company"));
+            new QuestAttempt(attemptId, open.id(), "The Lantern Company", open.createdAt(), null));
+    assertThat(claimed.withAttempt(null)).isEqualTo(open);
   }
 
   @Test
   void repeatsIncludingTheSamePartyCannotReplaceAClaim() {
-    var claimed = open.claim("The Lantern Company");
-    assertThatThrownBy(() -> claimed.claim("The Lantern Company"))
-        .isInstanceOf(QuestAlreadyClaimed.class);
-    assertThatThrownBy(() -> claimed.claim("The Stonebridge Circle"))
-        .isInstanceOf(QuestAlreadyClaimed.class);
-    assertThat(claimed.claimedBy()).isEqualTo("The Lantern Company");
+    var claimed = open.claim(attemptId, "The Lantern Company", open.createdAt());
+    for (String party : new String[] {"The Lantern Company", "The Stonebridge Circle"}) {
+      assertThatThrownBy(() -> claimed.claim(UUID.randomUUID(), party, open.createdAt()))
+          .isInstanceOf(QuestAlreadyClaimed.class);
+    }
   }
 
   @Test
-  void statusAndClaimingPartyMustAgree() {
-    assertThatThrownBy(() -> open.claim(" ")).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(
-            () ->
-                new Quest(
-                    open.id(),
-                    open.title(),
-                    open.description(),
-                    open.createdAt(),
-                    Quest.Status.OPEN,
-                    "A party"))
-        .isInstanceOf(IllegalArgumentException.class);
+  void aReportDescribesAnEndedAttemptAndTheAttemptCannotEndTwice() {
+    var active = open.claim(attemptId, "Lantern Company", open.createdAt()).activeAttempt();
+    var later = open.createdAt().plusSeconds(1);
+    assertThatThrownBy(() -> active.report(QuestReport.Outcome.SUCCESS, "Silenced the bell", later))
+        .isInstanceOfSatisfying(
+            QuestHistoryException.class,
+            e -> assertThat(e.reason()).isEqualTo(QuestHistoryException.Reason.ATTEMPT_ACTIVE));
+    var ended = active.end(later);
+    assertThat(ended.endedAt()).isEqualTo(later);
+    assertThat(ended.report(QuestReport.Outcome.SUCCESS, "Silenced the bell", later).attemptId())
+        .isEqualTo(attemptId);
+    assertThatThrownBy(() -> ended.end(later))
+        .isInstanceOfSatisfying(
+            QuestHistoryException.class,
+            e -> assertThat(e.reason()).isEqualTo(QuestHistoryException.Reason.ATTEMPT_ENDED));
   }
 }

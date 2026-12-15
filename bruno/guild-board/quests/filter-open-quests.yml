@@ -1,0 +1,35 @@
+info:
+  name: Find the reopened quest by region and difficulty
+  type: http
+  seq: 11
+  tags:
+    - quests
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests?region=marsh&difficulty=HARD"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+  params:
+    - name: region
+      value: "marsh"
+      type: query
+    - name: difficulty
+      value: "HARD"
+      type: query
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) throw new Error("Run Post a quest first");
+    - type: tests
+      code: |-
+        test("Find the reopened quest by region and difficulty", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.some(q => q.id === bru.getVar("questId"))).to.equal(true);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run in sequence after posting. The workflow uses runtime IDs from the current run.

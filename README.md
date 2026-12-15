@@ -2,7 +2,7 @@
 
 The first hands-on project in **Java Questline**. Build a Spring Boot REST API where tabletop RPG session facilitators post quests and adventuring parties browse and claim them. A party is a group of players. No tabletop RPG experience is needed.
 
-**Status:** The local API supports posting, browsing, reading, and claiming quests. Claims are atomic, and quest data persists in PostgreSQL across restarts. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
+**Status:** The local API supports posting, filtering, reading and claiming quests. Parties can find and release their active claims and record reports for ended attempts. Claims are atomic, and quest data persists in PostgreSQL across restarts. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
 ## Start here
 

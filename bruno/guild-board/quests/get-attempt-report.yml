@@ -1,0 +1,30 @@
+info:
+  name: Read the saved report
+  type: http
+  seq: 15
+  tags:
+    - quests
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests/{{questId}}/attempts/{{attemptId}}/report"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) throw new Error("Run Post a quest first");
+        if (!bru.getVar("attemptId")) throw new Error("Run Claim the quest first");
+    - type: tests
+      code: |-
+        test("Read the saved report", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.attemptId).to.equal(bru.getVar("attemptId"));
+          expect(res.body.outcome).to.equal("SUCCESS");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run in sequence after posting. The workflow uses runtime IDs from the current run.

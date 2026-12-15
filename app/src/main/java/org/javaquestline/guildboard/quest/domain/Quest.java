@@ -5,11 +5,22 @@ import java.util.Objects;
 import java.util.UUID;
 
 public record Quest(
-    UUID id, String title, String description, Instant createdAt, Status status, String claimedBy) {
-
+    UUID id,
+    String title,
+    String description,
+    Instant createdAt,
+    String region,
+    Difficulty difficulty,
+    QuestAttempt activeAttempt) {
   public enum Status {
     OPEN,
     CLAIMED
+  }
+
+  public enum Difficulty {
+    EASY,
+    MODERATE,
+    HARD
   }
 
   public Quest {
@@ -17,21 +28,31 @@ public record Quest(
     Objects.requireNonNull(title);
     Objects.requireNonNull(description);
     Objects.requireNonNull(createdAt);
-    Objects.requireNonNull(status);
-    if ((status == Status.OPEN && claimedBy != null)
-        || (status == Status.CLAIMED && (claimedBy == null || claimedBy.isBlank()))) {
-      throw new IllegalArgumentException("Claiming party must match quest status");
+    if (activeAttempt != null
+        && (!id.equals(activeAttempt.questId()) || activeAttempt.endedAt() != null)) {
+      throw new IllegalArgumentException("Quest must reference its own active attempt");
     }
   }
 
   public static Quest post(UUID id, String title, String description, Instant createdAt) {
-    return new Quest(id, title, description, createdAt, Status.OPEN, null);
+    return new Quest(id, title, description, createdAt, null, null, null);
   }
 
-  public Quest claim(String partyName) {
-    if (status == Status.CLAIMED) {
-      throw new QuestAlreadyClaimed();
-    }
-    return new Quest(id, title, description, createdAt, Status.CLAIMED, partyName);
+  public Status status() {
+    return activeAttempt == null ? Status.OPEN : Status.CLAIMED;
+  }
+
+  public String claimedBy() {
+    return activeAttempt == null ? null : activeAttempt.partyName();
+  }
+
+  public Quest claim(UUID attemptId, String partyName, Instant startedAt) {
+    if (activeAttempt != null) throw new QuestAlreadyClaimed();
+    return withAttempt(
+        new QuestAttempt(attemptId, id, partyName, Objects.requireNonNull(startedAt), null));
+  }
+
+  public Quest withAttempt(QuestAttempt attempt) {
+    return new Quest(id, title, description, createdAt, region, difficulty, attempt);
   }
 }

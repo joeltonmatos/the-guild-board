@@ -2,6 +2,7 @@ package org.javaquestline.guildboard.quest.adapter.http;
 
 import org.javaquestline.guildboard.quest.application.QuestNotFound;
 import org.javaquestline.guildboard.quest.domain.QuestAlreadyClaimed;
+import org.javaquestline.guildboard.quest.domain.QuestHistoryException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -24,6 +25,24 @@ class QuestErrorHandler extends ResponseEntityExceptionHandler {
   ResponseEntity<Object> alreadyClaimed(QuestAlreadyClaimed exception) {
     return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(problem(HttpStatus.CONFLICT, "quest_already_claimed", exception.getMessage()));
+  }
+
+  @ExceptionHandler(QuestHistoryException.class)
+  ResponseEntity<Object> historyError(QuestHistoryException exception) {
+    var status =
+        switch (exception.reason()) {
+          case ATTEMPT_NOT_FOUND, REPORT_NOT_FOUND -> HttpStatus.NOT_FOUND;
+          case ATTEMPT_ACTIVE, ATTEMPT_ENDED, REPORT_EXISTS -> HttpStatus.CONFLICT;
+        };
+    var code =
+        switch (exception.reason()) {
+          case ATTEMPT_NOT_FOUND -> "quest_attempt_not_found";
+          case ATTEMPT_ENDED -> "quest_attempt_ended";
+          case ATTEMPT_ACTIVE -> "quest_attempt_active";
+          case REPORT_EXISTS -> "quest_report_exists";
+          case REPORT_NOT_FOUND -> "quest_report_not_found";
+        };
+    return ResponseEntity.status(status).body(problem(status, code, exception.getMessage()));
   }
 
   @Override
