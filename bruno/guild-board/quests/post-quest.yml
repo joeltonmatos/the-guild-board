@@ -18,13 +18,15 @@ http:
     data: |-
       {
         "title": "  The Bell Beneath the Marsh  ",
-        "description": " Find out why the hidden bell rings at dusk. "
+        "description": " Find out why the hidden bell rings at dusk. ",
+        "region": "Marsh",
+        "difficulty": "HARD"
       }
 runtime:
   scripts:
     - type: before-request
       code: |-
-        bru.setVar("questId", ""); bru.setVar("questCreatedAt", "");
+        bru.setVar("questId", ""); bru.setVar("questCreatedAt", ""); bru.setVar("attemptId", "");
     - type: tests
       code: |-
         test("returns 201", () => { expect(res.status).to.equal(201); });
@@ -44,4 +46,4 @@ settings:
   timeout: 10000
   followRedirects: false
 docs: |-
-  Workflow setup. Creates a fictional quest and captures runtime questId and questCreatedAt. Run the folder in sequence. No delete endpoint exists; restart the local application to discard data.
+  Workflow setup. Creates a fictional quest and captures runtime questId and questCreatedAt. Run the folder in sequence. No delete endpoint exists; use a disposable local database for runs that should leave no lasting fixtures.

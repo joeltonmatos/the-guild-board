@@ -29,7 +29,7 @@ class QuestPostgresIT extends QuestHttpTest {
     assertThat(sql.queryForObject("SELECT current_database()", String.class))
         .as("integration tests require a dedicated database ending in _it")
         .endsWith("_it");
-    sql.execute("TRUNCATE quests RESTART IDENTITY");
+    sql.execute("TRUNCATE quest_attempt_reports, quest_attempts, quests RESTART IDENTITY");
   }
 
   @Test
@@ -48,16 +48,52 @@ class QuestPostgresIT extends QuestHttpTest {
   }
 
   @Test
-  void databaseConstraintsRejectInvalidClaimStateWithoutChangingTheQuest() {
+  void databaseRejectsTwoActiveAttemptsForOneQuest() {
     var quest = service.post("Constrained quest", "Retain a valid state.");
+    var claimed = service.claim(quest.id(), "Lantern Company");
     var sql = new JdbcTemplate(datasource);
     assertThatThrownBy(
-            () -> sql.update("UPDATE quests SET status = 'CLAIMED' WHERE id = ?", quest.id()))
+            () ->
+                sql.update(
+                    "INSERT INTO quest_attempts (id, quest_id, party_name) VALUES (?, ?, ?)",
+                    UUID.randomUUID(),
+                    quest.id(),
+                    "Another party"))
         .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
-    assertThatThrownBy(
-            () -> sql.update("UPDATE quests SET status = 'UNKNOWN' WHERE id = ?", quest.id()))
-        .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
-    assertThat(store.findById(quest.id())).contains(quest);
+    assertThat(store.findById(quest.id())).contains(claimed);
+  }
+
+  @Test
+  void upgradesAnExistingClaimWithoutInventingItsStartTime() {
+    var schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
+    var sql = new JdbcTemplate(datasource);
+    try {
+      org.flywaydb.core.Flyway.configure()
+          .dataSource(datasource)
+          .schemas(schema)
+          .target("1")
+          .load()
+          .migrate();
+      var id = UUID.randomUUID();
+      sql.update(
+          "INSERT INTO "
+              + schema
+              + ".quests (id, title, description, created_at, status, claimed_by) VALUES (?, 'Bell', 'Ring it', now(), 'CLAIMED', 'Lantern Company')",
+          id);
+      org.flywaydb.core.Flyway.configure().dataSource(datasource).schemas(schema).load().migrate();
+      var attempt =
+          sql.queryForMap(
+              "SELECT id, party_name, started_at, ended_at FROM "
+                  + schema
+                  + ".quest_attempts WHERE quest_id = ?",
+              id);
+      assertThat(attempt.get("id")).isInstanceOf(UUID.class);
+      assertThat(attempt.get("party_name")).isEqualTo("Lantern Company");
+      assertThat(attempt.get("started_at")).isNull();
+      assertThat(attempt.get("ended_at")).isNull();
+    } finally {
+      sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    }
   }
 
   @RepeatedTest(3)
@@ -110,6 +146,78 @@ class QuestPostgresIT extends QuestHttpTest {
         lock.rollback();
       }
     }
+  }
+
+  @Test
+  void overlappingReleaseAndClaimKeepConsistentAttemptState() throws Exception {
+    var id = service.post("Changing hands", "Release and claim at the same time.").id();
+    var first = service.claim(id, "Lantern Company").activeAttempt();
+    var results =
+        race(
+            () -> service.release(id, first.id()),
+            () -> {
+              try {
+                return service.claim(id, "Stonebridge Circle");
+              } catch (org.javaquestline.guildboard.quest.domain.QuestAlreadyClaimed exception) {
+                return null;
+              }
+            });
+    assertThat(results.getFirst().activeAttempt()).isNull();
+    var current = service.read(id);
+    if (results.getLast() == null) {
+      assertThat(current.activeAttempt()).isNull();
+    } else {
+      assertThat(current).isEqualTo(results.getLast());
+      assertThat(current.activeAttempt().id()).isNotEqualTo(first.id());
+    }
+    assertThatThrownBy(() -> service.release(id, first.id()))
+        .isInstanceOf(org.javaquestline.guildboard.quest.domain.QuestHistoryException.class);
+    assertThat(service.read(id)).isEqualTo(current);
+  }
+
+  @Test
+  void overlappingReportsKeepOneResult() throws Exception {
+    var id = service.post("One report", "Competing accounts.").id();
+    var attempt = service.claim(id, "Lantern Company").activeAttempt().id();
+    service.release(id, attempt);
+    var statuses =
+        race(
+            () -> submitReport(id, attempt, "First account"),
+            () -> submitReport(id, attempt, "Second account"));
+    assertThat(statuses).containsExactlyInAnyOrder(201, 409);
+    var saved = service.readReport(id, attempt);
+    assertThat(saved.account()).isIn("First account", "Second account");
+  }
+
+  private int submitReport(UUID id, UUID attempt, String account) throws Exception {
+    try (var http = HttpClient.newHttpClient()) {
+      var request =
+          HttpRequest.newBuilder(URI.create(base() + "/" + id + "/attempts/" + attempt + "/report"))
+              .timeout(Duration.ofSeconds(10))
+              .header("Content-Type", "application/json")
+              .POST(
+                  HttpRequest.BodyPublishers.ofString(
+                      "{\"outcome\":\"SUCCESS\",\"account\":\"" + account + "\"}"))
+              .build();
+      var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+      if (response.statusCode() == 409) assertThat(response.body()).contains("quest_report_exists");
+      return response.statusCode();
+    }
+  }
+
+  private <T> List<T> race(Callable<T> first, Callable<T> second) throws Exception {
+    var ready = new CountDownLatch(2);
+    try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+      var a = executor.submit(() -> startTogether(first, ready));
+      var b = executor.submit(() -> startTogether(second, ready));
+      return Arrays.asList(a.get(20, TimeUnit.SECONDS), b.get(20, TimeUnit.SECONDS));
+    }
+  }
+
+  private <T> T startTogether(Callable<T> action, CountDownLatch ready) throws Exception {
+    ready.countDown();
+    if (!ready.await(5, TimeUnit.SECONDS)) throw new TimeoutException("Race did not start");
+    return action.call();
   }
 
   private void holdQuest(Connection connection, UUID id) throws Exception {

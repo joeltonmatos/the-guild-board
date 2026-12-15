@@ -1,0 +1,17 @@
+info:
+  name: Get health
+  type: http
+  seq: 1
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/actuator/health"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Read the health endpoint. Expect 200 and status UP when the app is healthy.

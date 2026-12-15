@@ -157,6 +157,91 @@ class QuestHttpTest {
         "quest_not_found");
   }
 
+  @Test
+  void releaseAndReportAnOldAttemptWithoutChangingItsSuccessor() throws Exception {
+    var posted =
+        post(
+            "",
+            """
+        {"title":"Bell","description":"Explore the marsh","region":" Marsh ","difficulty":"HARD"}
+        """);
+    assertThat(posted.statusCode()).isEqualTo(201);
+    var quest = body(posted);
+    var id = quest.get("id").asText();
+    assertThat(quest.get("region").asText()).isEqualTo("Marsh");
+    assertThat(ids(get("?region=marsh"))).contains(id);
+    assertThat(ids(get("?difficulty=HARD&region=MARSH"))).contains(id);
+    assertThat(ids(get("?difficulty=EASY"))).doesNotContain(id);
+    problem(get("?region=%20"), 400, "invalid_request");
+    problem(get("?difficulty=extreme"), 400, "invalid_request");
+    problem(get("/claimed"), 400, "invalid_request");
+    assertThat(ids(get("/claimed?partyName=Nobody"))).isEmpty();
+    var claim = post("/" + id + "/claim", "{\"partyName\":\"Lantern Company\"}");
+    assertThat(claim.statusCode()).isEqualTo(200);
+    var first = body(claim).get("activeAttemptId").asText();
+    var attempt = "/" + id + "/attempts/" + first;
+    var reportBody =
+        "{\"outcome\":\"SUCCESS\",\"account\":\" Silenced the bell. A character died. \"}";
+    assertThat(ids(get("/claimed?partyName=%20Lantern%20Company%20"))).contains(id);
+    assertThat(ids(get("/claimed?partyName=lantern%20company"))).doesNotContain(id);
+    assertThat(ids(get("?region=marsh&difficulty=HARD"))).doesNotContain(id);
+    problem(get(attempt + "/report"), 404, "quest_report_not_found");
+    problem(post(attempt + "/report", reportBody), 409, "quest_attempt_active");
+    var released = post(attempt + "/release", null);
+    assertThat(released.statusCode()).isEqualTo(200);
+    assertThat(body(released)).isEqualTo(quest);
+    assertThat(ids(get("/claimed?partyName=Lantern%20Company"))).doesNotContain(id);
+    assertThat(ids(get("?region=marsh&difficulty=HARD"))).contains(id);
+    var reclaimed = post("/" + id + "/claim", "{\"partyName\":\"Stonebridge Circle\"}");
+    assertThat(reclaimed.statusCode()).isEqualTo(200);
+    assertThat(body(reclaimed).get("activeAttemptId").asText()).isNotEqualTo(first);
+    problem(post(attempt + "/release", null), 409, "quest_attempt_ended");
+    problem(
+        post(attempt + "/report", "{\"outcome\":\"INVALID\",\"account\":\"x\"}"),
+        400,
+        "invalid_request");
+    var report = post(attempt + "/report", reportBody);
+    assertThat(report.statusCode()).isEqualTo(201);
+    assertThat(report.headers().firstValue("location"))
+        .contains("/api/v1/quests" + attempt + "/report");
+    assertThat(body(report).get("account").asText())
+        .isEqualTo("Silenced the bell. A character died.");
+    assertThat(body(report).get("outcome").asText()).isEqualTo("SUCCESS");
+    assertThat(body(report).get("recordedAt").asText()).isNotBlank();
+    assertThat(body(get(attempt + "/report"))).isEqualTo(body(report));
+    problem(post(attempt + "/report", reportBody), 409, "quest_report_exists");
+    assertThat(body(get("/" + id))).isEqualTo(body(reclaimed));
+  }
+
+  @Test
+  void partyListAndReopenedBoardKeepPostingOrder() throws Exception {
+    var a =
+        body(post("", "{\"title\":\"First\",\"description\":\"First posted\"}")).get("id").asText();
+    var b =
+        body(post("", "{\"title\":\"Second\",\"description\":\"Second posted\"}"))
+            .get("id")
+            .asText();
+    var c =
+        body(post("", "{\"title\":\"Third\",\"description\":\"Third posted\"}")).get("id").asText();
+    var party = "{\"partyName\":\"Mapmakers\"}";
+    assertThat(post("/" + b + "/claim", party).statusCode()).isEqualTo(200);
+    var first = post("/" + a + "/claim", party);
+    assertThat(first.statusCode()).isEqualTo(200);
+    assertThat(post("/" + c + "/claim", "{\"partyName\":\"Surveyors\"}").statusCode())
+        .isEqualTo(200);
+    assertThat(ids(get("/claimed?partyName=Mapmakers"))).containsExactly(a, b);
+    var attempt = body(first).get("activeAttemptId").asText();
+    problem(
+        post("/" + b + "/attempts/" + attempt + "/release", null), 404, "quest_attempt_not_found");
+    var later =
+        body(post("", "{\"title\":\"Later\",\"description\":\"Still open\"}")).get("id").asText();
+    assertThat(post("/" + a + "/attempts/" + attempt + "/release", null).statusCode())
+        .isEqualTo(200);
+    var openIds = ids(get(""));
+    assertThat(openIds).containsSubsequence(a, later).doesNotContain(b, c);
+    assertThat(ids(get("/claimed?partyName=Mapmakers"))).containsExactly(b);
+  }
+
   private HttpResponse<String> get(String path) throws Exception {
     return send("GET", path, null);
   }

@@ -23,10 +23,11 @@ class InMemoryQuestStoreTest {
     store.add(first);
     store.add(second);
     var snapshot = store.findOpen();
-    store.claim(first.id(), "The Lantern Company");
+    store.claim(first.id(), UUID.randomUUID(), "The Lantern Company", Instant.EPOCH);
     assertThat(snapshot).containsExactly(first, second);
     assertThat(store.findOpen()).containsExactly(second);
-    assertThatThrownBy(() -> store.claim(new UUID(0, 3), "Another party"))
+    assertThatThrownBy(
+            () -> store.claim(new UUID(0, 3), UUID.randomUUID(), "Another party", Instant.EPOCH))
         .isInstanceOf(QuestNotFound.class);
   }
 
@@ -50,7 +51,9 @@ class InMemoryQuestStoreTest {
                     throw new TimeoutException();
                   }
                   try {
-                    return store.claim(quest.id(), party).claimedBy();
+                    return store
+                        .claim(quest.id(), UUID.randomUUID(), party, Instant.EPOCH)
+                        .claimedBy();
                   } catch (QuestAlreadyClaimed exception) {
                     return null;
                   }

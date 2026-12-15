@@ -2,7 +2,7 @@
 
 The first hands-on project in **Java Questline**. Build a Spring Boot REST API where tabletop RPG session facilitators post quests and adventuring parties browse and claim them. A party is a group of players. No tabletop RPG experience is needed.
 
-**Status:** The local API supports posting, browsing, reading, and claiming quests. Claims are atomic, and quest data persists in PostgreSQL across restarts. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
+**Status:** The local API supports posting, filtering, reading and claiming quests. Parties can find and release their active claims and record reports for ended attempts. Claims are atomic, and quest data persists in PostgreSQL across restarts. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
 ## Start here
 
@@ -27,7 +27,7 @@ Start PostgreSQL and the application with the commands below. Existing quests re
 
 Post **The Bell Beneath the Marsh**, see it on the open board, and claim it for **The Lantern Company**. A second party receives HTTP `409`. Read the quest by ID to confirm the first party kept the claim, then refresh the open board. The [quest API demo](docs/development/M1-quest-board-api.md#acceptance-demo) includes the commands.
 
-For Bruno, open `bruno/guild-board/` and select `local`. See the [collection guide](bruno/guild-board/coverage.md) for read-only checks, the complete workflow, environments and execution evidence.
+For Bruno, open `bruno/guild-board/` and select `local`. Use **Endpoints** to run an operation on its own, or select a test folder for checked examples. See the [collection guide](bruno/guild-board/coverage.md) for inputs and commands.
 
 ## Local development
 

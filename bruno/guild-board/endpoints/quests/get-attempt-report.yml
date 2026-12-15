@@ -1,0 +1,17 @@
+info:
+  name: Get attempt report
+  type: http
+  seq: 8
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests/{{manualQuestId}}/attempts/{{manualAttemptId}}/report"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestId and manualAttemptId to the quest and the attempt with a recorded report. Expect 200.

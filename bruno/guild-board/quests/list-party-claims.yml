@@ -1,0 +1,33 @@
+info:
+  name: Find the party’s active quest
+  type: http
+  seq: 9
+  tags:
+    - quests
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests/claimed?partyName=The%20Lantern%20Company"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+  params:
+    - name: partyName
+      value: "The Lantern Company"
+      type: query
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) throw new Error("Run Post a quest first");
+    - type: tests
+      code: |-
+        test("Find the party’s active quest", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.some(q => q.id === bru.getVar("questId"))).to.equal(true);
+        });
+settings:
+  encodeUrl: false
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run in sequence after posting. The workflow uses runtime IDs from the current run.

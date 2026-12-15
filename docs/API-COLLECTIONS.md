@@ -6,7 +6,7 @@ Use this policy when changing an HTTP operation or creating/updating an executab
 
 The current accepted business/HTTP contract is [DOMAIN-DESIGN.md](DOMAIN-DESIGN.md). Routes, request validation, DTOs and error mapping live in the HTTP adapter under `app/src/main/java/org/javaquestline/guildboard/quest/adapter/http/`; the matching HTTP tests verify actual behavior. Actuator health is defined by application configuration and health tests. Read both contract and implementation, and report disagreements before propagating them into examples.
 
-For this application, inventory the four quest operations and `GET /actuator/health`. Authentication, deletion and public deployments are not implemented. A reference collection under `docs/bruno-example/` belongs to a different application and is not a source of endpoints or credentials.
+For this application, inventory the quest routes listed in the contract and `GET /actuator/health`. Authentication, deletion and public deployments are not implemented. A reference collection under `docs/bruno-example/` belongs to a different application and is not a source of endpoints or credentials.
 
 ## Change control
 
@@ -14,7 +14,7 @@ When an endpoint, schema, validation rule, status, error or authentication behav
 
 1. Update the accepted contract and application HTTP checks together.
 2. Inventory the maintained collection and read its complete structure before editing. Map method/path to requests and identify inherited scripts, auth, variable and ordering effects.
-3. Update affected executable examples and scenarios; preserve custom workflows. Record coverage, exclusions and the source contract revision/hash beside the collection.
+3. Update the standalone request under `endpoints/<capability>/` and any affected executable scenarios. Keep one standalone request per method and route. Preserve custom workflows and keep their runtime captures separate from manual inputs. Record both kinds of coverage and the source contract revision or hash beside the collection.
 4. Validate syntax/schema and use the available compatible Bruno tooling. Run authorized local scenarios and report remote or unavailable checks separately. Include contract, application tests and collection changes in the same review when a maintained collection exists.
 
 The maintained application collection is [bruno/guild-board](../bruno/guild-board/coverage.md). The supplied example remains reference material. Environment files must include local, dev, stage and prod, with unconfigured remote origins represented by `.invalid` placeholders.

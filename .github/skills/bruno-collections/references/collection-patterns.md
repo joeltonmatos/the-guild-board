@@ -12,27 +12,23 @@ bruno/guild-board/
     dev.yml
     stage.yml
     prod.yml
-  health/
-    folder.yml
-    get-health.yml
-  quests/
-    folder.yml
-    post-quest.yml
-    list-open-quests.yml
-    get-quest.yml
-    claim-quest.yml
-  workflows/
-    folder.yml
-    claim-a-quest/
-      folder.yml
+  endpoints/
+    health/
+      get-health.yml
+    quests/
       post-quest.yml
+      browse-open-quests.yml
+      get-quest.yml
       claim-quest.yml
-      reject-second-claim.yml
-      verify-claim.yml
+  smoke/
+  quests/
+  validation/
   coverage.md
 ```
 
-This is a layout example, not a requirement to duplicate every request. Add negative scenarios under the owning capability or workflow when they verify documented behavior. Keep a workflow's setup and subsequent state checks together. Health remains outside the versioned business route prefix when the application exposes it that way.
+Use `endpoints/` as the manual entry point. A capability folder contains one request per distinct method and route. Combine optional filters into that route’s request and keep them off by default. Use names such as `manualQuestId` and `manualPartyName` for user-supplied values. Let people fill in the request directly or supply variables through their selected environment or `--env-var`. Keep real record IDs and credentials out of shared environment files.
+
+Keep chained requests and negative cases in the existing scenario folders. They can call the same route as a standalone request because they test behavior with known inputs and order. Use runtime captures only in scenarios. Document what each manual write changes and what data a scenario leaves behind.
 
 ## Minimal root and folder examples
 
@@ -149,4 +145,4 @@ Consult these official sources for the installed version rather than treating a 
 - [Bruno JavaScript reference](https://docs.usebruno.com/testing/script/javascript-reference)
 - [Bruno CLI](https://docs.usebruno.com/bru-cli/overview)
 
-For a supported CLI, run from the collection root using the verified tool version, for example `bru run --env local`. That command may run every request, including mutations; inspect the suite and environment first. Check `bru run --help` for supported folder/tag selection and report options. Prefer a known read-only subset for smoke runs. Keep reports ignored; examples in this reference have not by themselves been imported or executed in Bruno.
+For a supported CLI, run from the collection root using the verified tool version, for example `bru run smoke quests validation --env local --bail` with Bruno CLI 4.4.0. Select test folders explicitly. For standalone exploration, select a single request and supply its inputs. Check `bru run --help` for supported folder/tag selection and report options. Prefer a known read-only subset for smoke runs. Keep reports ignored; examples in this reference have not by themselves been imported or executed in Bruno.

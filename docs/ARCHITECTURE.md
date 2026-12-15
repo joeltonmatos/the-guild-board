@@ -16,8 +16,8 @@ flowchart LR
 
 | Responsibility | Design boundary |
 | --- | --- |
-| Quest domain | Owns the valid quest states and the decision to accept or reject a claim. Keep it plain Java. |
-| Quest use cases | Coordinate posting, browsing, reading by ID, and claiming. Depend on domain types and a narrow storage contract for the operations actually needed. |
+| Quest domain | Owns quest state and attempt transitions, including when an attempt can be released or reported. Keep it plain Java. |
+| Quest use cases | Coordinate posting, browsing, reading, claiming, releasing and reporting. Depend on domain types and a narrow storage contract for the operations actually needed. |
 | Quest HTTP adapter | Validate and map JSON input. Expose the versioned quest contract and map application outcomes to HTTP and keep DTOs at the transport boundary. |
 | Quest storage adapter | Owns persistence mapping, lookup, ordering and atomic per-quest updates. A claim's existence check, state decision and write happen within one storage operation. |
 | Spring composition | Wires the implementation using constructor injection. The API and health check run in the same process. |
@@ -49,9 +49,9 @@ Use the [Java guidelines](JAVA-GUIDELINES.md) for implementation practices and t
 3. For an existing quest, the domain accepts the transition from `OPEN` to `CLAIMED` or yields the already-claimed outcome. The storage adapter saves only an accepted state change.
 4. The HTTP adapter returns `200`, `404` or `409` using the [contract](DOMAIN-DESIGN.md#http-contract).
 
-The JPA adapter maps a separate persistence entity to the immutable domain record. Flyway owns schema creation and upgrades; Hibernate validates the result. An internal database sequence preserves posting order even when creation timestamps match. The service uses microsecond UTC timestamps to match PostgreSQL precision.
+The JPA adapter maps a separate persistence entity to the immutable domain record. Flyway owns schema creation and upgrades; Hibernate validates the result. An internal database sequence preserves posting order even when creation timestamps match or a quest is reopened. The active attempt supplies the quest’s claim state. Ended attempts and their reports remain attached to the original quest. The service uses microsecond UTC timestamps to match PostgreSQL precision.
 
-A claim holds a pessimistic write lock within one Read Committed transaction, calls the domain transition, and updates the managed entity. A waiting contender reads the committed claimed state and receives the existing conflict outcome. Transaction completion happens before the HTTP response. Open-in-view is disabled; entity access stays inside the adapter.
+A claim holds a pessimistic write lock within one Read Committed transaction, calls the domain transition, and updates the managed entity. A waiting contender reads the committed active attempt and receives the existing conflict outcome. Release and report creation acquire the same quest row lock before accessing attempts. A partial unique index enforces one active attempt per quest, and the report key enforces one report per attempt. Transaction completion happens before the HTTP response. Open-in-view is disabled; entity access stays inside the adapter.
 
 The in-memory adapter remains available to explicitly configured fast tests. The running application's composition always requires PostgreSQL and cannot silently fall back.
 

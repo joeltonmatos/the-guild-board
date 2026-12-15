@@ -1,6 +1,6 @@
 ---
 name: bruno-collections
-description: Create, review, or update Bruno API collections from existing endpoints and contracts, including examples, tests, chained workflows, and local/dev/stage/prod environments. Use when a user requests Bruno collection work or synchronization with an API change.
+description: Create, review, or update Bruno API collections from existing endpoints and contracts, including standalone requests, tests, chained workflows, and local/dev/stage/prod environments. Use when a user requests Bruno collection work or synchronization with an API change.
 ---
 
 # Bruno collections
@@ -20,7 +20,8 @@ Deliver collections that match the actual API, are readable in Git, and provide 
 Read [collection-patterns.md](references/collection-patterns.md) for layout, naming, environment and executable examples. Verify current Bruno documentation/schema for version-sensitive features.
 
 - Use one collection per API/service and capability folders. Keep path names lowercase kebab-case and UI names concise verb phrases. Use `seq` for execution order, unique among siblings, rather than numeric filename prefixes. Preserve existing names/paths unless the task needs a rename; check CI and runner references before moving files.
-- Include each supported operation, meaningful happy/error examples, request documentation, response expectations and prerequisites. Separate workflows from individually reusable requests when both are useful. Mark intentional omissions in the coverage record.
+- Provide one standalone request per supported method and route under `endpoints/<capability>/`. Document the inputs, expected response, and write effects. Keep optional filters off by default and make body examples editable. Use explicit manual inputs for required IDs and parameters, with distinct variable names from workflow captures. A standalone request must be usable without running another request in the collection first.
+- Preserve workflows, smoke checks and useful error scenarios separately. Include a balanced set of executable examples with assertions. Mark intentional omissions in the coverage record. Document verification commands that select the scenario folders explicitly so standalone writes are outside the normal run.
 - Prefer `{{baseUrl}}/api/v1/...` with a complete origin and optional deployment context path in `baseUrl`, without a trailing slash. Do not rewrite every request URL through a global script. Represent query parameters, headers and bodies through native fields. Keep URL query strings synchronized with those fields and verify the actual outgoing request; some CLI versions do not send parameters defined only in native fields. Do not send a body on a read unless the actual API requires it.
 - Use collection/folder inheritance for genuinely shared headers/auth and scoped variables. Override explicitly for public requests. Never introduce auth the API does not have. Keep Accept and Content-Type consistent with the actual response/body, not copied vendor headers.
 - Add bounded timeouts. Keep TLS validation enabled. Avoid following redirects for contract assertions when redirects would hide an incorrect response. Use tags such as `smoke`, `workflow`, `negative`, `writes` to identify selection intent; tags alone are not execution guards.
@@ -47,7 +48,7 @@ Provide at least `local`, `dev`, `stage`, and `prod` using identical variable ke
 ## Validate and hand off
 
 1. Parse all modified YAML/JSON and validate against the compatible OpenCollection schema or Bruno parser. YAML parsing alone is not Bruno validation. Confirm variable resolution, sibling sequences, format compatibility and all four environments.
-2. Maintain a concise operation coverage record beside the collection: source contract path/revision or hash, Bruno/tooling versions tested, method/path-to-request mapping, intentional exclusions, and scenarios. Keep generated reports and sensitive values out of Git.
+2. Maintain a concise operation coverage record beside the collection: source contract path/revision or hash, Bruno/tooling versions tested, method/path-to-standalone-request mapping, scenario coverage, and intentional exclusions. Keep generated reports and sensitive values out of Git.
 3. Review the complete diff for endpoint drift, lost scripts/auth, hardcoded IDs/URLs/secrets, unsupported settings and changed references. Include shared parent files in the review.
-4. Import/parse with the available Bruno desktop or CLI, run authorized local tests including chained/error scenarios, and record exact commands/results. Use the installed CLI's help to confirm runner/filter/report flags. If tooling or the service is unavailable, state which validation layers remain pending; do not claim execution from static inspection.
+4. Import/parse with the available Bruno desktop or CLI, run authorized local tests including standalone inputs and chained/error scenarios, and record exact commands/results. Use the installed CLI's help to confirm runner/filter/report flags. If tooling or the service is unavailable, state which validation layers remain pending; do not claim execution from static inspection.
 5. On updates, report added/changed/removed operations and preserved custom workflows. Flag contract-versus-implementation disagreements for resolution rather than inventing a third contract. Do not add Swagger dependencies, publish documentation, commit changes, or migrate formats solely because this skill is used.

@@ -18,7 +18,7 @@ http:
     type: json
     data: |-
       {
-        "partyName": null
+        "partyName": " The Lantern Company "
       }
 
 runtime:
@@ -28,7 +28,14 @@ runtime:
     - type: tests
       code: |-
         test("returns 200", () => { expect(res.status).to.equal(200); });
-        test("claims for the trimmed party name", () => { expect(res.body.status).to.equal("CLAIMED"); expect(res.body.claimedBy).to.equal("The Lantern Company"); expect(res.body.createdAt).to.equal(bru.getVar("questCreatedAt")); });
+        test("claims for the trimmed party name and captures the active attempt", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("CLAIMED");
+          expect(res.body.claimedBy).to.equal("The Lantern Company");
+          expect(res.body.createdAt).to.equal(bru.getVar("questCreatedAt"));
+          expect(res.body.activeAttemptId).to.be.a("string").and.not.empty;
+          bru.setVar("attemptId", res.body.activeAttemptId);
+        });
 
 settings:
   encodeUrl: true

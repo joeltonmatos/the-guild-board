@@ -1,0 +1,28 @@
+info:
+  name: Browse open quests
+  type: http
+  seq: 2
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+  params:
+    - name: region
+      value: "Marsh"
+      type: query
+      disabled: true
+    - name: difficulty
+      value: "HARD"
+      type: query
+      disabled: true
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Expect 200 with open quests in posting order. Enable region or difficulty in Params to filter.
+  Edit the example values to search another region or choose EASY, MODERATE or HARD. Both filters can be used together.
+  For CLI use, include enabled query parameters in the URL too.
