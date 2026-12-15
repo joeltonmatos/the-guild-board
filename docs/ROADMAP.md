@@ -1,6 +1,6 @@
 # Roadmap to the first release
 
-Each plan defines its scope, work, and completion checks.
+The first delivery covers the quest board through availability and editing. The application capabilities below are implemented and have local verification evidence. The [handoff](RESUME.md) tracks follow-up checks, including independent onboarding and destination CI. Each plan records its scope and evidence.
 
 | Milestone                                                                               | Stories                                | Starting point                                     | Completion                                                                                                                                                                                             |
 |-----------------------------------------------------------------------------------------|----------------------------------------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

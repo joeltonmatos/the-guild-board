@@ -6,6 +6,6 @@
 
 **Pending checks:** Destination CI, independent clean-checkout onboarding and demo, IDE/JDK alignment, fresh assistant-host discovery and comprehensive dependency scanning.
 
-**Next contribution:** Run the availability workflow with the POD, record destination PR checks, and select the next challenge from the [backlog](BACKLOG.md).
+**Delivery handoff:** The first quest-board delivery is complete through availability and editing. Run the availability workflow with the POD and record destination PR checks. Use the [business overview](OVERVIEW.md#how-the-quest-board-works) for the current quest flow.
 
 **Onboarding follow-up:** Have the joining POD member follow the [contribution guide](../CONTRIBUTING.md) from a clean checkout, run both verification paths using a disposable integration database, demonstrate persistence after restart, and record any setup gaps in the storage plan. Capture destination CI and dependency-scan outcomes separately. Verify Java 25 in the terminal and in the IDE if one is used.

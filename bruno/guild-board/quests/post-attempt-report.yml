@@ -5,6 +5,7 @@ info:
   tags:
     - quests
     - writes
+
 http:
   method: POST
   url: "{{baseUrl}}/api/v1/quests/{{questId}}/attempts/{{attemptId}}/report"
@@ -16,7 +17,11 @@ http:
   body:
     type: json
     data: |-
-      {"outcome": "SUCCESS", "account": "Silenced the bell. A character died during the escape."}
+      {
+        "outcome": "SUCCESS",
+        "account": "Silenced the bell. A character died during the escape."
+      }
+
 runtime:
   scripts:
     - type: before-request
@@ -30,8 +35,12 @@ runtime:
           expect(res.body.attemptId).to.equal(bru.getVar("attemptId"));
           expect(res.body.outcome).to.equal("SUCCESS");
         });
+
 settings:
+  encodeUrl: true
   timeout: 10000
   followRedirects: false
-docs: |-
-  Run in sequence after posting. The workflow uses runtime IDs from the current run.
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Run in sequence after posting. The workflow uses runtime IDs from the current run.

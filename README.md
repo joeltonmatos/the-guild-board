@@ -4,6 +4,12 @@ The first hands-on project in **Java Questline**. Build a Spring Boot REST API w
 
 **Status:** The local API supports posting, filtering, reading and claiming quests. Parties can hold up to three active claims, release them and record reports for ended attempts. Open quests can carry a claim deadline and an optional prize. The API supports partial edits while no attempt is active. Claims are atomic, and quest data persists in PostgreSQL across restarts. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
+## What we built
+
+The first delivery gives facilitators a quest board and adventuring parties a way to find and take quests. A facilitator can describe a quest, add a region, difficulty, claim deadline and prize, and edit its details while no party holds it. Parties can filter the board, hold up to three quests, release a claim and record an outcome for an ended attempt. The board preserves quests and attempt reports in PostgreSQL.
+
+Explore the [business flow and lifecycle](docs/OVERVIEW.md#how-the-quest-board-works), then try the demo below. The [roadmap](docs/ROADMAP.md) records the delivery scope and outstanding verification.
+
 ## Start here
 
 - **Join the POD.** Follow [your first contribution](CONTRIBUTING.md): set up the environment, try the demo, choose a small backlog slice with the POD, and open a pull request.
