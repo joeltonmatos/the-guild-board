@@ -1,0 +1,39 @@
+info:
+  name: Reject a claim after the deadline
+  type: http
+  seq: 13
+  tags:
+    - availability
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{timedQuest}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyName": "Ferry Scouts"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("timedQuest")) throw new Error("Post the timed quest first");
+        const deadline = Date.parse(bru.getVar("timedDeadline"));
+        await bru.sleep(Math.max(0, deadline - Date.now()) + 100);
+    - type: tests
+      code: |-
+        test("Reject a claim after the deadline", () => {
+          expect(res.status).to.equal(409);
+          expect(res.body.code).to.equal("quest_expired");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run this scenario folder in order against a disposable local database.

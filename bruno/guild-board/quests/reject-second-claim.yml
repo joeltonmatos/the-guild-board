@@ -18,7 +18,7 @@ http:
     type: json
     data: |-
       {
-        "partyName": "The Stonebridge Circle"
+        "partyName": "{{workflowOtherParty}}"
       }
 runtime:
   scripts:

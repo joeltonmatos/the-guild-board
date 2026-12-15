@@ -18,7 +18,7 @@ runtime:
     - type: tests
       code: |-
         test("returns 200", () => { expect(res.status).to.equal(200); });
-        test("keeps the first party and creation time", () => { expect(res.body.claimedBy).to.equal("The Lantern Company"); expect(res.body.status).to.equal("CLAIMED"); expect(res.body.createdAt).to.equal(bru.getVar("questCreatedAt")); });
+        test("keeps the first party and creation time", () => { expect(res.body.claimedBy).to.equal(bru.getVar("workflowParty")); expect(res.body.status).to.equal("CLAIMED"); expect(res.body.createdAt).to.equal(bru.getVar("questCreatedAt")); });
 settings:
   timeout: 10000
   followRedirects: false

@@ -17,7 +17,7 @@ flowchart LR
 | Responsibility | Design boundary |
 | --- | --- |
 | Quest domain | Owns quest state and attempt transitions, including when an attempt can be released or reported. Keep it plain Java. |
-| Quest use cases | Coordinate posting, browsing, reading, claiming, releasing and reporting. Depend on domain types and a narrow storage contract for the operations actually needed. |
+| Quest use cases | Coordinate posting, browsing, reading, editing, claiming, releasing and reporting. Depend on domain types and a narrow storage contract for the operations actually needed. |
 | Quest HTTP adapter | Validate and map JSON input. Expose the versioned quest contract and map application outcomes to HTTP and keep DTOs at the transport boundary. |
 | Quest storage adapter | Owns persistence mapping, lookup, ordering and atomic per-quest updates. A claim's existence check, state decision and write happen within one storage operation. |
 | Spring composition | Wires the implementation using constructor injection. The API and health check run in the same process. |
@@ -51,7 +51,7 @@ Use the [Java guidelines](JAVA-GUIDELINES.md) for implementation practices and t
 
 The JPA adapter maps a separate persistence entity to the immutable domain record. Flyway owns schema creation and upgrades; Hibernate validates the result. An internal database sequence preserves posting order even when creation timestamps match or a quest is reopened. The active attempt supplies the quest’s claim state. Ended attempts and their reports remain attached to the original quest. The service uses microsecond UTC timestamps to match PostgreSQL precision.
 
-A claim holds a pessimistic write lock within one Read Committed transaction, calls the domain transition, and updates the managed entity. A waiting contender reads the committed active attempt and receives the existing conflict outcome. Release and report creation acquire the same quest row lock before accessing attempts. A partial unique index enforces one active attempt per quest, and the report key enforces one report per attempt. Transaction completion happens before the HTTP response. Open-in-view is disabled; entity access stays inside the adapter.
+Claim and release lock the quest row, then the party’s coordination row, in one Read Committed transaction. After waiting for both locks, claim samples the clock, checks the deadline and counts that party’s active attempts before inserting a new attempt. The party lock makes the count reliable when two requests target different quests. Editing and report creation use the quest row lock. A partial unique index enforces one active attempt per quest, and the report key enforces one report per attempt. Transaction completion happens before the HTTP response. Open-in-view is disabled; entity access stays inside the adapter.
 
 The in-memory adapter remains available to explicitly configured fast tests. The running application's composition always requires PostgreSQL and cannot silently fall back.
 

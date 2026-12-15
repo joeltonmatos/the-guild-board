@@ -23,6 +23,6 @@ settings:
   timeout: 10000
   followRedirects: false
 docs: |-
-  Expect 200 with open quests in posting order. Enable region or difficulty in Params to filter.
+  Expect 200 with unclaimed, unexpired quests in posting order. Enable region or difficulty in Params to filter.
   Edit the example values to search another region or choose EASY, MODERATE or HARD. Both filters can be used together.
   For CLI use, include enabled query parameters in the URL too.

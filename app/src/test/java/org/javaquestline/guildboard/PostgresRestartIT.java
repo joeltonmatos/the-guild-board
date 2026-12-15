@@ -19,7 +19,14 @@ class PostgresRestartIT {
     QuestReport report;
     try (var app = start()) {
       var service = app.getBean(QuestService.class);
-      open = service.post("Restart open quest", "Retain this posting.");
+      open =
+          service.post(
+              "Restart open quest",
+              "Retain this posting.",
+              null,
+              null,
+              java.time.Instant.parse("2099-01-01T00:00:00Z"),
+              "A silver key");
       var other = service.post("Restart claimed quest", "Retain this claim.");
       var prior = service.claim(other.id(), "A prior party").activeAttempt();
       service.release(other.id(), prior.id());

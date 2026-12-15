@@ -1,0 +1,42 @@
+info:
+  name: Post capacity fixture 1
+  type: http
+  seq: 1
+  tags:
+    - availability
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Mapmakers route 1",
+        "description": "Survey the route",
+        "prize": "40 gold pieces"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("capQuest1", "");
+        bru.setVar("capParty", ""); bru.setVar("capAttempt", "");
+    - type: tests
+      code: |-
+        test("Post capacity fixture 1", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.id).to.be.a("string").and.not.empty;
+          bru.setVar("capQuest1", res.body.id);
+          bru.setVar("capParty", "Mapmakers " + res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run this scenario folder in order against a disposable local database.

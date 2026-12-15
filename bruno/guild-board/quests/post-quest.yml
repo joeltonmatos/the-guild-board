@@ -26,7 +26,8 @@ runtime:
   scripts:
     - type: before-request
       code: |-
-        bru.setVar("questId", ""); bru.setVar("questCreatedAt", ""); bru.setVar("attemptId", "");
+        bru.setVar("questId", "");
+        bru.setVar("workflowParty", ""); bru.setVar("workflowOtherParty", ""); bru.setVar("workflowPartyQuery", ""); bru.setVar("questCreatedAt", ""); bru.setVar("attemptId", "");
     - type: tests
       code: |-
         test("returns 201", () => { expect(res.status).to.equal(201); });
@@ -40,6 +41,11 @@ runtime:
           expect(res.body.claimedBy).to.equal(null);
           expect(Number.isNaN(Date.parse(res.body.createdAt))).to.equal(false);
           bru.setVar("questId", res.body.id);
+          const suffix = res.body.id.slice(0, 12);
+          const party = "The Lantern Company " + suffix;
+          bru.setVar("workflowParty", party);
+          bru.setVar("workflowPartyQuery", encodeURIComponent(party));
+          bru.setVar("workflowOtherParty", "The Stonebridge Circle " + suffix);
           bru.setVar("questCreatedAt", res.body.createdAt);
         });
 settings:

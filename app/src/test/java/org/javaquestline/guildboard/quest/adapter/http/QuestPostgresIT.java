@@ -29,12 +29,13 @@ class QuestPostgresIT extends QuestHttpTest {
     assertThat(sql.queryForObject("SELECT current_database()", String.class))
         .as("integration tests require a dedicated database ending in _it")
         .endsWith("_it");
-    sql.execute("TRUNCATE quest_attempt_reports, quest_attempts, quests RESTART IDENTITY");
+    sql.execute(
+        "TRUNCATE quest_attempt_reports, quest_attempts, quests, quest_party_claim_locks RESTART IDENTITY");
   }
 
   @Test
   void ordersEqualTimestampsAndRoundTripsMicrosecondTime() {
-    assertThat(store.findOpen()).isEmpty();
+    assertThat(service.browseOpen()).isEmpty();
     var clock =
         Clock.tick(
             Clock.fixed(Instant.parse("2026-12-14T12:00:00.123456789Z"), ZoneOffset.UTC),
@@ -44,7 +45,7 @@ class QuestPostgresIT extends QuestHttpTest {
     var second = posting.post("Second", "Posted second.");
     assertThat(first.createdAt()).isEqualTo(Instant.parse("2026-12-14T12:00:00.123456Z"));
     assertThat(store.findById(first.id())).contains(first);
-    assertThat(store.findOpen()).containsExactly(first, second);
+    assertThat(service.browseOpen()).containsExactly(first, second);
   }
 
   @Test
@@ -141,7 +142,7 @@ class QuestPostgresIT extends QuestHttpTest {
                 HttpResponse.BodyHandlers.ofString());
         assertThat(detail.statusCode()).isEqualTo(200);
         assertThat(detail.body()).isEqualTo(winner.body());
-        assertThat(store.findOpen()).isEmpty();
+        assertThat(service.browseOpen()).isEmpty();
       } finally {
         lock.rollback();
       }
@@ -187,6 +188,193 @@ class QuestPostgresIT extends QuestHttpTest {
     assertThat(statuses).containsExactlyInAnyOrder(201, 409);
     var saved = service.readReport(id, attempt);
     assertThat(saved.account()).isIn("First account", "Second account");
+  }
+
+  @Test
+  void simultaneousClaimsForTwoQuestsCompeteForOnePartySlot() throws Exception {
+    var party = "Race Party";
+    for (int i = 0; i < 2; i++) service.claim(service.post("Held quest", "Use a slot").id(), party);
+    var a = service.post("Candidate A", "One slot left").id();
+    var b = service.post("Candidate B", "One slot left").id();
+    var input = "{\"partyName\":\"Race Party\"}";
+    var results =
+        race(
+            () -> send("POST", "/" + a + "/claim", input),
+            () -> send("POST", "/" + b + "/claim", input));
+    assertThat(results).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+    assertThat(results.stream().filter(r -> r.statusCode() == 409).findFirst().orElseThrow().body())
+        .contains("party_quest_limit_reached");
+    assertThat(service.browseClaimed(party)).hasSize(3);
+    var other = service.read(a).activeAttempt() == null ? a : b;
+    assertThat(service.claim(other, "Independent Party").claimedBy())
+        .isEqualTo("Independent Party");
+  }
+
+  @Test
+  void editAndClaimSerializeOnTheQuestRow() throws Exception {
+    var id = service.post("Before", "Editable until claimed").id();
+    var results =
+        race(
+            () -> send("PATCH", "/" + id, "{\"title\":\"After\"}"),
+            () -> send("POST", "/" + id + "/claim", "{\"partyName\":\"Race Editors\"}"));
+    assertThat(results.getLast().statusCode()).isEqualTo(200);
+    assertThat(results.getFirst().statusCode()).isIn(200, 409);
+    if (results.getFirst().statusCode() == 200) {
+      assertThat(results.getLast().body()).contains("After");
+      assertThat(service.read(id).title()).isEqualTo("After");
+    } else {
+      assertThat(results.getFirst().body()).contains("quest_not_editable");
+      assertThat(service.read(id).title()).isEqualTo("Before");
+    }
+  }
+
+  @Test
+  void aClaimWaitingForItsLockUsesTheDeadlineAtTheDecision() throws Exception {
+    var before = Instant.parse("2026-12-14T12:00:00Z");
+    var deadline = before.plusSeconds(1);
+    var time = new java.util.concurrent.atomic.AtomicReference<>(before);
+    var clock =
+        new Clock() {
+          @Override
+          public ZoneId getZone() {
+            return ZoneOffset.UTC;
+          }
+
+          @Override
+          public Clock withZone(ZoneId zone) {
+            return Clock.fixed(time.get(), zone);
+          }
+
+          @Override
+          public Instant instant() {
+            return time.get();
+          }
+        };
+    var timed = new QuestService(store, clock, UUID::randomUUID);
+    var id = timed.post("Closing", "Claim before the bell", null, null, deadline, null).id();
+    var sql = new JdbcTemplate(datasource);
+    try (var executor = Executors.newVirtualThreadPerTaskExecutor();
+        var lock = datasource.getConnection()) {
+      lock.setAutoCommit(false);
+      try {
+        holdQuest(lock, id);
+        var claim =
+            executor.submit(
+                () ->
+                    org.assertj.core.api.Assertions.catchThrowable(
+                        () -> timed.claim(id, "Waiting Party")));
+        var limit = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (sql.queryForObject(
+                "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query ILIKE '%quests%'",
+                Integer.class)
+            == 0) {
+          if (System.nanoTime() >= limit)
+            throw new TimeoutException("Claim did not reach the quest lock");
+          Thread.sleep(25);
+        }
+        time.set(deadline);
+        lock.commit();
+        assertThat(claim.get(5, TimeUnit.SECONDS))
+            .isInstanceOfSatisfying(
+                org.javaquestline.guildboard.quest.domain.QuestAvailabilityException.class,
+                e ->
+                    assertThat(e.reason())
+                        .isEqualTo(
+                            org.javaquestline.guildboard.quest.domain.QuestAvailabilityException
+                                .Reason.EXPIRED));
+        assertThat(timed.browseOpen()).isEmpty();
+        assertThat(timed.read(id).activeAttempt()).isNull();
+        assertThat(send("PATCH", "/" + id, "{\"claimDeadline\":null}").statusCode()).isEqualTo(200);
+        assertThat(timed.browseOpen())
+            .extracting(org.javaquestline.guildboard.quest.domain.Quest::id)
+            .containsExactly(id);
+      } finally {
+        lock.rollback();
+      }
+    }
+  }
+
+  @Test
+  void legacyPartiesAboveCapacityKeepTheirClaimsUntilTheyReleaseThem() {
+    var party = "Legacy Party";
+    var sql = new JdbcTemplate(datasource);
+    var held = new ArrayList<org.javaquestline.guildboard.quest.domain.Quest>();
+    for (int i = 0; i < 4; i++) {
+      var quest = service.post("Legacy quest", "Claimed before the limit");
+      sql.update(
+          "INSERT INTO quest_attempts (id, quest_id, party_name) VALUES (?, ?, ?)",
+          UUID.randomUUID(),
+          quest.id(),
+          party);
+      held.add(service.read(quest.id()));
+    }
+    var candidate = service.post("Candidate", "Wait for a free slot");
+    assertThat(service.browseClaimed(party)).containsExactlyElementsOf(held);
+    for (int i = 0; i < 2; i++) {
+      assertThatThrownBy(() -> service.claim(candidate.id(), party))
+          .isInstanceOfSatisfying(
+              org.javaquestline.guildboard.quest.domain.QuestAvailabilityException.class,
+              e ->
+                  assertThat(e.reason())
+                      .isEqualTo(
+                          org.javaquestline.guildboard.quest.domain.QuestAvailabilityException
+                              .Reason.PARTY_LIMIT));
+      var quest = held.get(i);
+      service.release(quest.id(), quest.activeAttempt().id());
+    }
+    assertThat(service.claim(candidate.id(), party).claimedBy()).isEqualTo(party);
+    assertThat(service.browseClaimed(party)).hasSize(3);
+  }
+
+  @Test
+  void upgradesAnM3QuestAndItsAttemptReportWithOptionalFieldsAbsent() {
+    var schema = "m4_upgrade_" + UUID.randomUUID().toString().replace("-", "");
+    var sql = new JdbcTemplate(datasource);
+    try {
+      org.flywaydb.core.Flyway.configure()
+          .dataSource(datasource)
+          .schemas(schema)
+          .target("4")
+          .load()
+          .migrate();
+      var id = UUID.randomUUID();
+      var attempt = UUID.randomUUID();
+      sql.update(
+          "INSERT INTO "
+              + schema
+              + ".quests (id, title, description, created_at, region, difficulty) VALUES (?, 'Bell', 'Ring it', now(), 'Marsh', 'HARD')",
+          id);
+      sql.update(
+          "INSERT INTO "
+              + schema
+              + ".quest_attempts (id, quest_id, party_name, started_at, ended_at) VALUES (?, ?, 'Mapmakers', now(), now())",
+          attempt,
+          id);
+      sql.update(
+          "INSERT INTO "
+              + schema
+              + ".quest_attempt_reports (attempt_id, outcome, account, recorded_at) VALUES (?, 'SUCCESS', 'Rang the bell', now())",
+          attempt);
+      org.flywaydb.core.Flyway.configure().dataSource(datasource).schemas(schema).load().migrate();
+      var posting =
+          sql.queryForMap(
+              "SELECT claim_deadline, prize, region, difficulty FROM "
+                  + schema
+                  + ".quests WHERE id = ?",
+              id);
+      assertThat(posting.get("claim_deadline")).isNull();
+      assertThat(posting.get("prize")).isNull();
+      assertThat(posting.get("region")).isEqualTo("Marsh");
+      assertThat(posting.get("difficulty")).isEqualTo("HARD");
+      assertThat(
+              sql.queryForObject(
+                  "SELECT account FROM " + schema + ".quest_attempt_reports WHERE attempt_id = ?",
+                  String.class,
+                  attempt))
+          .isEqualTo("Rang the bell");
+    } finally {
+      sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    }
   }
 
   private int submitReport(UUID id, UUID attempt, String account) throws Exception {

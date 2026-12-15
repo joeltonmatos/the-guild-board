@@ -33,18 +33,31 @@ class QuestEntity {
   @Column(length = 16)
   private Quest.Difficulty difficulty;
 
+  @Column(name = "claim_deadline")
+  private Instant claimDeadline;
+
+  @Column(length = 200)
+  private String prize;
+
   protected QuestEntity() {}
 
   QuestEntity(Quest quest) {
     id = quest.id();
+    createdAt = quest.createdAt();
+    applyPosting(quest);
+  }
+
+  void applyPosting(Quest quest) {
     title = quest.title();
     description = quest.description();
-    createdAt = quest.createdAt();
     region = quest.region();
     difficulty = quest.difficulty();
+    claimDeadline = quest.claimDeadline();
+    prize = quest.prize();
   }
 
   Quest toDomain(QuestAttempt activeAttempt) {
-    return new Quest(id, title, description, createdAt, region, difficulty, activeAttempt);
+    return new Quest(
+        id, title, description, createdAt, region, difficulty, activeAttempt, claimDeadline, prize);
   }
 }

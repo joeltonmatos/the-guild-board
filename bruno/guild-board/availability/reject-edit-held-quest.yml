@@ -1,0 +1,37 @@
+info:
+  name: Reject edit of held quest
+  type: http
+  seq: 9
+  tags:
+    - availability
+    - writes
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v1/quests/{{capQuest1}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "New title"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("capAttempt")) throw new Error("Claim the first quest first");
+    - type: tests
+      code: |-
+        test("Reject edit of held quest", () => {
+          expect(res.status).to.equal(409);
+          expect(res.body.code).to.equal("quest_not_editable");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run this scenario folder in order against a disposable local database.

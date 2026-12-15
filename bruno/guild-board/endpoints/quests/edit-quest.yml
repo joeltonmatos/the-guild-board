@@ -1,0 +1,29 @@
+info:
+  name: Edit quest
+  type: http
+  seq: 9
+  tags:
+    - manual
+    - writes
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v1/quests/{{manualQuestId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "difficulty": "MODERATE",
+        "claimDeadline": null,
+        "prize": "40 gold pieces and a silver key"
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestId and edit the JSON body. Omitted fields stay unchanged.
+  Null clears optional fields. An active attempt blocks edits with 409.

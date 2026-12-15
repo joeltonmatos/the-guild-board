@@ -1,0 +1,37 @@
+info:
+  name: Reject fourth active claim
+  type: http
+  seq: 8
+  tags:
+    - availability
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quests/{{capQuest4}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyName": "{{capParty}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("capQuest4") || !bru.getVar("capParty")) throw new Error("Post the capacity fixtures first");
+    - type: tests
+      code: |-
+        test("Reject fourth active claim", () => {
+          expect(res.status).to.equal(409);
+          expect(res.body.code).to.equal("party_quest_limit_reached");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run this scenario folder in order against a disposable local database.

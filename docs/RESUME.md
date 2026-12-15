@@ -1,11 +1,11 @@
 # Current state and handoff
 
-**Current outcome:** M3 quest attempts and discovery is implemented and locally verified for GB-102, GB-103, GB-101 and GB-104. Parties can list active claims and release an attempt, then report the ended attempt even if another party has reclaimed the quest. The open board supports region and difficulty filters.
+**Current outcome:** M4 quest availability and editing is implemented and locally verified for GB-105, GB-106, GB-107 and GB-113. Open quests can have a claim deadline and advertised prize. A party can hold three active attempts, and posting fields can be edited while no attempt is active.
 
-**Local verification (2026-12-15):** 20 fast tests and 21 PostgreSQL integration tests passed. Verified upgrade from an existing claim, migration of a fresh database, persisted reports after restart, and overlapping claims, releases and reports. See the [quest attempts plan](development/M3-quest-attempts-and-discovery.md#verification-and-handoff) and the [storage baseline evidence](development/M2-postgresql-quest-storage.md#evidence-and-handoff).
+**Local verification (2026-12-15):** 23 fast tests, 28 PostgreSQL integration tests, and 45 Bruno scenario requests with 69 tests passed. Coverage includes upgrade and restart, expiration while waiting for a lock, the final capacity slot under contention, release, and edits competing with claims. See the [availability and editing evidence](development/M4-quest-availability-and-editing.md#verification-and-handoff).
 
 **Pending checks:** Destination CI, independent clean-checkout onboarding and demo, IDE/JDK alignment, fresh assistant-host discovery and comprehensive dependency scanning.
 
-**Next contribution:** Walk through the new attempt flow with the POD, record the destination PR checks and select the next challenge from the [backlog](BACKLOG.md).
+**Next contribution:** Run the availability workflow with the POD, record destination PR checks, and select the next challenge from the [backlog](BACKLOG.md).
 
 **Onboarding follow-up:** Have the joining POD member follow the [contribution guide](../CONTRIBUTING.md) from a clean checkout, run both verification paths using a disposable integration database, demonstrate persistence after restart, and record any setup gaps in the storage plan. Capture destination CI and dependency-scan outcomes separately. Verify Java 25 in the terminal and in the IDE if one is used.
