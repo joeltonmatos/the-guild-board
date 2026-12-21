@@ -6,7 +6,7 @@ Use this policy when changing an HTTP operation or creating/updating an executab
 
 The current accepted business/HTTP contract is [DOMAIN-DESIGN.md](DOMAIN-DESIGN.md). Routes, request validation, DTOs and error mapping live in the HTTP adapter under `app/src/main/java/org/javaquestline/guildboard/quest/adapter/http/`; the matching HTTP tests verify actual behavior. Actuator health is defined by application configuration and health tests. Read both contract and implementation, and report disagreements before propagating them into examples.
 
-For this application, inventory the quest routes listed in the contract and `GET /actuator/health`. Authentication, deletion and public deployments are not implemented. A reference collection under `docs/bruno-example/` belongs to a different application and is not a source of endpoints or credentials.
+For the running application, inventory the quest routes listed in the contract and `GET /actuator/health`. When delivering a guild milestone, use its owning plan and the [guild quest design](EPISODE-2-DESIGN.md#http-boundary-and-upgrade) to inventory that milestone's routes. Preserve the existing v1 requests and scenarios. Authentication, deletion and public deployments are not implemented. A reference collection under `docs/bruno-example/` belongs to a different application and is not a source of endpoints or credentials.
 
 ## Change control
 

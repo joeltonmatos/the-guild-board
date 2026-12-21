@@ -1,6 +1,6 @@
 # Backlog
 
-## Baseline stories
+## Phase 1 · Starter and quest API
 
 | ID | Story | Dependencies | Acceptance example | Done |
 | --- | --- | --- | --- | --- |
@@ -14,9 +14,9 @@
 
 The [domain guide](DOMAIN-DESIGN.md#http-contract) owns field rules, HTTP mappings and worked examples. Keep the active plan's implementation work tied to these IDs.
 
-## Ideas for exploration
+## Phase 1 · Quest storage and extensions
 
-See the [roadmap](ROADMAP.md) for ideas selected for a milestone.
+See the [roadmap](ROADMAP.md) for milestone assignments.
 
 | ID | Idea | Skill to practise | Done |
 | --- | --- | --- | --- |
@@ -30,3 +30,20 @@ See the [roadmap](ROADMAP.md) for ideas selected for a milestone.
 | GB-110 | Exercise and diagnose concurrent HTTP claims with a repeatable scenario. | Concurrency verification of the baseline's existing one-winner rule | Yes |
 | GB-111 | Store quests in PostgreSQL. Verify the same HTTP contract, data surviving a restart, and one winner under concurrent claims. | Persistence, migrations, and transactions | Yes |
 | GB-113 | Edit the title, description, region, difficulty, claim deadline or prize of a quest with no active attempt. | Partial updates and state rules | Yes |
+
+## Episode 2 · Guild quest management
+
+The [Episode 2 design](EPISODE-2-DESIGN.md) owns the proposed rules and HTTP surface. Each story is planned.
+
+| ID | Story | Dependencies | Acceptance example | Done |
+| --- | --- | --- | --- | --- |
+| GB-201 | Read the configured guild and its class catalog. | Phase 1 database | A fresh database and an upgraded database expose the same guild identity and 16 classes. Existing quest, attempt, and report data remains accessible. | No |
+| GB-202 | Register and view an adventurer. | GB-201 | Register a Scout with a name and optional description. The profile uses a generated ID. An unknown class returns `400`. | No |
+| GB-203 | Form a party and manage its roster. | GB-202 | Create a Bronze party with one adventurer. Add and remove members. A sixth member or an adventurer already in another party is rejected. Two parties racing for the same adventurer leave one membership. | No |
+| GB-204 | View a party and set its rank. | GB-203 | Read the roster with stable adventurer IDs and change the party's rank to Silver. An unsupported value returns `400`. | No |
+| GB-205 | Post and browse quests offered by the guild. | GB-201 | A guild quest has an issuer, difficulty, and numeric gold offer. The board lists available quests in posting order and can filter by region or difficulty. Each API version lists only its own quests and returns `404` for a cross-version detail request. | No |
+| GB-206 | Claim a guild quest with a qualified party. | GB-203, GB-204, GB-205 | A one-person party is denied. An eligible Bronze party can claim Easy and is denied Moderate. The fourth active claim is rejected. A race for the same quest leaves one winner. Cross-version writes return `404`. In particular, a valid name-based v1 claim against an open v2 quest leaves it open with no attempt. | No |
+| GB-207 | Release a guild claim and read a party's attempts. | GB-206 | Release frees one slot and leaves the attempt in history. A later claim receives a different ID. Roster changes conflict until the party releases or resolves its last active attempt. | No |
+| GB-208 | Resolve an active guild attempt with an outcome. | GB-206, GB-207 | Success completes the quest, ends the attempt, and frees the party slot atomically. After restart, the quest stays off the open board and rejects another claim. Failure retains its report and permits another claim if the quest is still available. A repeated result preserves the first outcome. | No |
+| GB-209 | Read a party's quest results and gold earned. | GB-208 | A successful 80-gold attempt adds 80. A retry, release, or failure adds zero. An older name-based report contributes no registered-party earnings. | No |
+| GB-210 | Reproduce the Episode 2 workflow from a clean copy. | GB-205 through GB-209 | A contributor forms a party, observes a rejected claim, qualifies, claims, resolves, and reads the resulting stats. The verification also exercises a seeded Phase 1 database and the original contract. | No |

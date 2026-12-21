@@ -1,8 +1,8 @@
 # HTTP API guidelines
 
-Use these conventions when designing or reviewing an HTTP operation. The [quest contract](DOMAIN-DESIGN.md#http-contract) owns The Guild Board's routes, payloads, and error codes.
+Use these conventions when designing or reviewing an HTTP operation. The [quest contract](DOMAIN-DESIGN.md#http-contract) owns the implemented v1 routes, payloads, and error codes. The [guild quest design](EPISODE-2-DESIGN.md#http-boundary-and-upgrade) describes the planned v2 scope.
 
-- Use resource paths under `/api/v1`, JSON bodies, and consistent camel-case field names. Document IDs, timestamp format, required and nullable fields, validation limits, and ordering when these affect callers.
+- Use versioned resource paths, JSON bodies, and consistent camel-case field names. Document IDs, timestamp format, required and nullable fields, validation limits, and ordering when these affect callers.
 - Use `GET` for reads and `POST` for creating a quest or performing a domain operation such as claiming. Keep state transitions in named operations so the use case can enforce their rules.
 - Return the documented success status. A creation response uses `201` and a `Location` pointing to the created resource. A successful read or claim returns `200`. An empty collection returns `200` with `[]`.
 - Validate transport data at the HTTP boundary and map request DTOs to typed application inputs. Map results back to response DTOs. Keep storage records and framework details out of the JSON contract.

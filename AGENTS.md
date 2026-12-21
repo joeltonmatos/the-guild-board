@@ -17,6 +17,7 @@ Use the active milestone plan and read the guides for every row that applies to 
 | Change a quest endpoint, request, response, or error | [Java guidelines](docs/JAVA-GUIDELINES.md), [HTTP API guidelines](docs/API-GUIDELINES.md), and [quest contract](docs/DOMAIN-DESIGN.md), and [API collection policy](docs/API-COLLECTIONS.md) |
 | Change package boundaries, dependencies between modules, or storage | [Modular monolith architecture](docs/ARCHITECTURE.md) and [Java guidelines](docs/JAVA-GUIDELINES.md) |
 | Change a quest rule | [Quest contract](docs/DOMAIN-DESIGN.md) and [Java guidelines](docs/JAVA-GUIDELINES.md) |
+| Change guild, adventurer, registered-party, or guild quest behavior | [Guild quest design](docs/EPISODE-2-DESIGN.md), [architecture](docs/ARCHITECTURE.md), and [Java guidelines](docs/JAVA-GUIDELINES.md) |
 | Create, review, or update a Bruno collection | [Bruno skill](.github/skills/bruno-collections/SKILL.md) and [API collection policy](docs/API-COLLECTIONS.md) |
 | Prepare a commit message, stage changes, or create a commit | [Conventional Commit skill](.github/skills/conventional-commit/SKILL.md) |
 

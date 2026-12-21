@@ -2,6 +2,8 @@
 
 This guide defines the quest board behavior and HTTP contract. See the [quest API plan](development/M1-quest-board-api.md), the [quest attempts plan](development/M3-quest-attempts-and-discovery.md) and the [availability and editing plan](development/M4-quest-availability-and-editing.md) for implementation work.
 
+This is the implemented v1 contract. See the [guild quest design](EPISODE-2-DESIGN.md) for the planned registered-party workflow.
+
 ## Quest and claim rules
 
 - A **quest** is a posting with a server-generated UUID, title, short description, creation time, status, and claiming party. The server assigns `createdAt` as a UTC instant when it accepts the posting.

@@ -9,4 +9,14 @@
 | **D05 · Version the quest HTTP contract** | Put the quest resource under `/api/v1` so callers can bind to a named contract. | Keep compatible additions within v1. Use a new version for breaking changes. |
 | **D06 · Persist quests through a separate JPA adapter** | The POD selected JPA/Hibernate for relational mapping. Preserve the plain Java domain and storage port; put entities and transaction handling in the adapter. | PostgreSQL runs through Compose, with Colima as the macOS default. Flyway owns schema changes, Hibernate validates them, and claims hold a pessimistic row lock. |
 
+## Episode 2
+
+| Decision | Rationale | Consequence |
+| --- | --- | --- |
+| **D07 · One guild and registered party identity** | A stable ID supports exclusive membership and a party's history even when names coincide. One guild keeps issuer modeling small. | The guild is seeded. Parties own roster and rank. Claims and party stats refer to IDs. |
+| **D08 · Version the registered-party workflow** | Requiring a party ID and completing a quest through resolution change accepted Phase 1 behavior. | v1 serves legacy quests and v2 serves guild quests. Both share one application and database. A migration preserves original records and never infers identity from names. |
+| **D09 · Count gold from successful attempts** | The advertised prize can describe items as well as gold. A numeric offer gives the app a reliable basis for earnings. | Capture the gold offer on a v2 claim. Resolve a success once and sum successful attempts for earnings. A treasury and other income are outside the episode. |
+
+See the [Episode 2 design](EPISODE-2-DESIGN.md) for the rules and scope.
+
 See [technology](TECHNOLOGY.md) for tooling and [roadmap](ROADMAP.md) for milestone scope.
