@@ -17,7 +17,7 @@ For the first independent walkthrough, record the build, IDE and demo outcomes i
 
 Read the [project instructions](AGENTS.md), then use the [handoff](docs/RESUME.md), [roadmap](docs/ROADMAP.md) and [backlog](docs/BACKLOG.md) together. The backlog includes future ideas as well as selected work; an idea is not automatically ready to implement.
 
-Agree with the POD on one available story or small slice and tell your pairing partner what you are taking so work does not overlap. Check its dependencies and acceptance examples. If the team uses a hosted issue or board, link it in the PR; the local backlog remains useful when no hosted issue exists.
+Agree with the POD on one available story or small slice and tell your pairing partner what you are taking so work does not overlap. Check its dependencies and acceptance examples. A milestone number is not a start gate: choose an independent story from any milestone when its prerequisites are satisfied. Coordinate shared application interfaces and Flyway migration numbering before merging concurrent changes; recheck the latest shared branch and never modify applied migrations. If the team uses a hosted issue or board, link it in the PR; the local backlog remains useful when no hosted issue exists.
 
 Before coding, describe:
 

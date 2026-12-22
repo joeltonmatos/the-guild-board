@@ -33,7 +33,7 @@ See the [roadmap](ROADMAP.md) for milestone assignments.
 
 ## Episode 2 · Guild quest management
 
-The [Episode 2 design](EPISODE-2-DESIGN.md) owns the proposed rules and HTTP surface. Each story is planned.
+The [Episode 2 design](EPISODE-2-DESIGN.md) owns the proposed rules and HTTP surface. Use the dependency column to select an available story, even if another milestone is in progress. The roadmap records milestone status; the Done column records story acceptance. GB-201–210 cover the core registered-party workflow.
 
 | ID | Story | Dependencies | Acceptance example | Done |
 | --- | --- | --- | --- | --- |
@@ -47,3 +47,30 @@ The [Episode 2 design](EPISODE-2-DESIGN.md) owns the proposed rules and HTTP sur
 | GB-208 | Resolve an active guild attempt with an outcome. | GB-206, GB-207 | Success completes the quest, ends the attempt, and frees the party slot atomically. After restart, the quest stays off the open board and rejects another claim. Failure retains its report and permits another claim if the quest is still available. A repeated result preserves the first outcome. | No |
 | GB-209 | Read a party's quest results and gold earned. | GB-208 | A successful 80-gold attempt adds 80. A retry, release, or failure adds zero. An older name-based report contributes no registered-party earnings. | No |
 | GB-210 | Reproduce the Episode 2 workflow from a clean copy. | GB-205 through GB-209 | A contributor forms a party, observes a rejected claim, qualifies, claims, resolves, and reads the resulting stats. The verification also exercises a seeded Phase 1 database and the original contract. | No |
+
+### Geography and location catalog
+
+The [geography design](GEOGRAPHY-DESIGN.md) owns the model and HTTP operations; the [world reference](WORLD-REFERENCE.md) owns original lore and the initial catalog data.
+
+| ID | Story | Dependencies | Acceptance example | Done |
+| --- | --- | --- | --- | --- |
+| GB-211 | Register, read and maintain continents. | Phase 1 database | Create a continent, read and list it, and edit descriptive fields. Invalid names and duplicate stable codes are rejected; records survive restart. | No |
+| GB-212 | Register, read and maintain regions. | GB-211 | Create a region with a valid continent, terrain, climate and tags; list regions for that continent. An unknown continent or invalid classification is rejected. | No |
+| GB-213 | Register, read and maintain locations. | GB-212 | Register a city and a ruin under a region. Filter by region and type, browse details and edit descriptions. An unknown parent is rejected and hierarchy remains intact. | No |
+| GB-214 | Review and polish the curated world data and implement automatic database population. | GB-211, GB-212, GB-213 | Review the lore and catalog against the design. Versioned Flyway SQL creates the agreed continent, five regions and fifteen locations on clean startup and upgrades existing databases without modifying quest history. The same stable IDs remain after restart; no duplicate rows or manual import is required. Document startup and verify the catalog against the reference. | No |
+| GB-215 | Associate the configured guild with its home settlement. | GB-201, GB-214 | The configured guild retains its existing ID and returns the stable Thornhaven location ID. Browsing the catalog resolves its region and continent; a non-settlement cannot host a guild. A Phase 1 upgrade succeeds. | No |
+| GB-216 | Associate guild quests with a location and discover them by region. | GB-205, GB-213 | Post a v2 quest with a valid location, browse by its location or parent region, and reject unknown location IDs. Quests without a location remain valid. Existing v1 region labels and results are unchanged. | No |
+
+### Quest catalog and lifecycle enhancements
+
+The [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) owns template behavior, editing and cancellation. Catalog work does not require the registered-party workflow.
+
+| ID | Story | Dependencies | Acceptance example | Done |
+| --- | --- | --- | --- | --- |
+| GB-217 | Create and read reusable quest templates. | Phase 1 database | Create a template with a category, suggested title and description, difficulty and gold; read its generated ID after restart. Invalid values do not persist. | No |
+| GB-218 | Browse quest templates by category, difficulty and tags. | GB-217 | Combine filters, return a deterministic list and return an empty array for no matches. Unsupported classifications return an invalid-request error. | No |
+| GB-219 | Edit and archive templates. | GB-217 | Edit suggested values while a template is active; archive it without deleting history. An archived template remains readable by ID and is excluded from active discovery. | No |
+| GB-220 | Publish a guild quest from a template. | GB-205, GB-217, GB-219 | Publish two independent quests from one active template, optionally overriding suggested values. The same posting validation applies as direct creation. The template ID is traceable; edits to the template do not change posted quests, and archived templates cannot be used. | No |
+| GB-221 | Edit an available guild quest. | GB-205 | A valid partial edit changes posting details while open, including gold, and preserves identity and history. Location can be edited when its catalog integration is delivered. Invalid or read-only fields are rejected. | No |
+| GB-222 | Cancel an open guild quest. | GB-205 | A cancelled quest remains readable as CANCELLED, is absent from the open board after restart, and rejects subsequent cancellation and edits. Existing attempts and reports are retained. | No |
+| GB-223 | Verify edit, cancellation and template publication with the registered-party lifecycle. | GB-206, GB-208, GB-220, GB-221, GB-222 | Claim competing with cancellation or edit leaves a legal committed state. A claimed or completed quest rejects edit and cancellation; a cancelled quest rejects claim. Successful attempt earnings use captured gold. v1 scenarios and data survive upgrade. | No |
