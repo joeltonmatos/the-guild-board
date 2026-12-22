@@ -12,4 +12,6 @@
 
 ## Episode 2 handoff
 
-**Status:** Planned. Start with [M5 guild registry and party rosters](development/M5-guild-registry-and-party-rosters.md), using the [Episode 2 design](EPISODE-2-DESIGN.md) and its [backlog stories](BACKLOG.md#episode-2--guild-quest-management). Refresh the plan against the working checkout, then take GB-201 as the first implementation slice. The next milestones own qualified quests, outcomes, and quest earnings. Existing Phase 1 evidence and pending checks above still apply.
+**Status:** The POD reports guild registry and rosters in progress; this checkout does not yet contain their implementation evidence. Prepare and verify work against the actual branch and owning [registry and rosters plan](development/M5-guild-registry-and-party-rosters.md).
+
+Independent work is available in [geography](GEOGRAPHY-DESIGN.md) (GB-211 onward) and [quest catalog enhancements](QUEST-ENHANCEMENTS-DESIGN.md) (GB-217 onward). The [roadmap](ROADMAP.md) records the milestones and status; the [backlog](BACKLOG.md) defines prerequisites. Select one ready story and coordinate any overlapping contracts or database migrations before starting. The [world reference](WORLD-REFERENCE.md) supplies the original curated data for the geography population story. Core qualified claims and outcomes retain their existing dependencies. No implementation or verification results for the new capabilities are recorded yet; Phase 1 evidence and pending checks above still apply.

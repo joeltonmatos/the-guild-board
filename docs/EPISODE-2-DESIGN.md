@@ -1,10 +1,10 @@
 # Episode 2 · Guild quest management
 
-**Status:** Planned. The [roadmap](ROADMAP.md#episode-2--guild-quest-management) assigns the work. The [Phase 1 contract](DOMAIN-DESIGN.md) describes the running API.
+**Scope:** Registered guild and party workflow. The [roadmap](ROADMAP.md#episode-2--guild-quest-management) assigns the work. The [Phase 1 contract](DOMAIN-DESIGN.md) describes the running API.
 
 ## Outcome
 
-A facilitator offers a quest on behalf of one guild. An eligible party claims it, records the outcome, and earns the promised gold on success. The episode exercises domain relationships, eligibility, and reliable writes in the existing Java and PostgreSQL application. A facilitator is a role in the exercise. Login, issuer permissions, multiple guilds, automatic promotion, individual class abilities, spending, and other income are outside this episode.
+A facilitator offers a quest on behalf of one guild. The [geography catalog](GEOGRAPHY-DESIGN.md) and [quest catalog and lifecycle enhancements](QUEST-ENHANCEMENTS-DESIGN.md) are additional capabilities of the same episode, with independently deliverable catalog stories. An eligible party claims it, records the outcome, and earns the promised gold on success. The episode exercises domain relationships, eligibility, and reliable writes in the existing Java and PostgreSQL application. A facilitator is a role in the exercise. Login, issuer permissions, multiple guilds, automatic promotion, individual class abilities, spending, and other income are outside this episode.
 
 ## Domain and ownership
 
@@ -13,7 +13,7 @@ A facilitator offers a quest on behalf of one guild. An eligible party claims it
 | Guild | One configured guild with a stable ID and display name. It registers adventurers and is the issuer of guild quests. The service supplies the issuer on posting. |
 | Adventurer | A guild registration with a generated ID, required name, one class, and optional short description. Names may repeat. |
 | Party | A registered group with a generated ID, name, guild, rank, and roster. Membership references an adventurer by ID. |
-| Quest | The guild's posting with a generated ID, title, description, difficulty, and a whole-gold offer (`rewardGold`, zero for unpaid). It can carry a region, deadline, and descriptive prize. The posting owns availability. |
+| Quest | The guild's posting with a generated ID, title, description, difficulty, and a whole-gold offer (`rewardGold`, zero for unpaid). It can carry a region label, deadline, and descriptive prize. The geography integration adds an optional target location by ID; see its design for compatible filtering. The posting owns availability. |
 | Quest Attempt | A particular party's claim. Record the party ID, the name at claim time, start and end times, and promised gold at claim time. An ended attempt retains its outcome and any recorded report. |
 | Party quest statistics | A view over that party's guild attempts. Return active, successful, failed, and released counts plus `questGoldEarned`, the sum of promised gold on successful attempts. This is lifetime quest income. |
 
@@ -45,6 +45,8 @@ Classes describe adventurers and give the roster variety. Each adventurer picks 
 | Resolve as success | `COMPLETED` | End as `SUCCEEDED` and count the promised gold once. |
 | Resolve as failure | `OPEN` | End as `FAILED` and keep the report. Record no earnings. |
 
+The quest enhancement design extends the lifecycle with explicit cancellation of open guild quests and defines editing. Before those operations are delivered, the core claim and outcome workflow remains as described here.
+
 After release or failure, the quest appears on the available board only when its deadline still allows claims. Success must persist completion, end the attempt, and free the party's slot in one transaction. A failed write leaves all three unchanged. A completed quest stays available by ID and remains off the open board after restart. A terminal attempt stays in history. Releasing or resolving it again returns a conflict and preserves the original result. Success is the only paying outcome in this episode. Phase 1 keeps its existing report outcomes, including partial success.
 
 ## HTTP boundary and upgrade
@@ -60,7 +62,7 @@ Add forward migrations that preserve existing quest IDs, posting order, attempt 
 | Guild quests and claims | `POST /api/v2/quests`, `GET /api/v2/quests`, `GET /api/v2/quests/{id}`, `POST /api/v2/quests/{id}/claim` with `partyId`, `POST /api/v2/quests/{id}/attempts/{attemptId}/release`, `GET /api/v2/parties/{id}/quest-attempts` |
 | Outcome and earnings | `POST /api/v2/quests/{id}/attempts/{attemptId}/resolve`, `GET /api/v2/parties/{id}/quest-stats` |
 
-Return attempt IDs, quest IDs, timestamps, final status, and any recorded outcome and account in the party history. Use [HTTP conventions](API-GUIDELINES.md). For claims, distinguish an unknown resource from an ineligible roster or rank, an expired or closed quest, or exhausted party capacity. For outcomes, distinguish an unrelated attempt from one that already ended. Establish exact v2 payloads and error codes in the owning milestone plan. The Phase 1 quest edit route remains available in v1. Editing a v2 posting is outside this episode.
+Return attempt IDs, quest IDs, timestamps, final status, and any recorded outcome and account in the party history. Use [HTTP conventions](API-GUIDELINES.md). For claims, distinguish an unknown resource from an ineligible roster or rank, an expired or closed quest, or exhausted party capacity. For outcomes, distinguish an unrelated attempt from one that already ended. Establish exact v2 payloads and error codes in the owning milestone plan. The Phase 1 quest edit route remains available in v1. The [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) owns v2 editing, cancellation and template publication. The core workflow does not require the template or geography catalogs.
 
 ## Acceptance demo
 

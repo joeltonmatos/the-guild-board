@@ -50,9 +50,13 @@ The [guild quest design](EPISODE-2-DESIGN.md) adds separate ownership in the sam
 | --- | --- | --- |
 | `guild` | Guild identity, class catalog, and adventurer registrations | Exposes adventurer and guild identity through narrow application queries. |
 | `party` | Roster membership, rank, and active capacity for registered parties | Resolves members through the guild contract. Serializes roster changes with claim admission for a party. |
-| `quest` | Posting, board availability, attempts, reports, and quest earnings queries | Uses party application operations for claim admission and release. It exposes quest history and earnings by party ID. |
+| `quest` | Posting, board availability, attempts, reports, quest earnings, and posting lifecycle | Uses party application operations for admission and release. Reads geography and template contracts when those features are present. Exposes quest history and earnings by party ID. |
+| `geography` | Continent, region, location, and curated geography data | Exposes location and parent-hierarchy queries; does not depend on guild, party or quest. |
+| `questtemplate` | Reusable template content, discovery and archival | Exposes active template snapshots to quest posting; does not own quest creation or depend on quest. |
 
 Keep capability dependencies acyclic. Preserve the name-based coordination path for v1. For guild claims, reuse the quest-first lock order, then serialize on registered-party identity. Evaluate deadline, capacity, rank, and roster after the relevant locks. Admission and attempt creation commit together. Releasing or resolving an attempt frees its party slot in the same transaction. The party capability may hold an active reservation by attempt ID to coordinate roster changes and capacity. Durable outcome and gold history remain owned by the quest capability.
+
+Guild stores its home location ID and resolves settlement eligibility through geography. Quest stores its optional target location ID and template ID, referring to the owning modules through application contracts rather than their entities or repositories. Template publication copies suggested fields into the quest; history is never recomputed from template content. Geography and templates can be implemented independently. Coordinate forward Flyway migration numbers against the shared branch before merge; never alter an applied migration. See [geography](GEOGRAPHY-DESIGN.md) and [quest enhancements](QUEST-ENHANCEMENTS-DESIGN.md) for the domain boundaries.
 
 ## Claim flow
 
