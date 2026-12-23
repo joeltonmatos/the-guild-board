@@ -1,6 +1,6 @@
 # Episode 2 · Guild quest management
 
-**Status:** Planned. The [roadmap](ROADMAP.md#episode-2--guild-quest-management) assigns the work. The [Phase 1 contract](DOMAIN-DESIGN.md) describes the running API.
+**Status:** M5 guild registry and party-roster operations are implemented locally. Guild quest posting, qualified claims, attempt history, outcomes, and earnings remain planned. The [roadmap](ROADMAP.md#episode-2--guild-quest-management) assigns the work, and the [Phase 1 contract](DOMAIN-DESIGN.md) describes the existing v1 quest API.
 
 ## Outcome
 
@@ -53,12 +53,12 @@ The guild workflow uses `/api/v2` because claim identity and the meaning of an o
 
 Add forward migrations that preserve existing quest IDs, posting order, attempt IDs, names, and reports. Default existing quests to the legacy workflow when adding the workflow discriminator. A display name from v1 never assigns an old attempt to a registered party. Legacy claims remain actionable through v1, and legacy prize text remains a label. The v2 quest carries its own numeric gold amount. This gives the release an upgrade path without guessing which older party names refer to a new roster.
 
-| Flow | Proposed operations |
+| Flow | Implemented and planned operations |
 | --- | --- |
-| Guild and registration | `GET /api/v2/guild`, `GET /api/v2/adventurer-classes`, `POST /api/v2/adventurers`, `GET /api/v2/adventurers/{id}` |
-| Party roster and rank | `POST /api/v2/parties`, `GET /api/v2/parties/{id}`, `POST /api/v2/parties/{id}/members`, `DELETE /api/v2/parties/{id}/members/{adventurerId}`, `PUT /api/v2/parties/{id}/rank` |
-| Guild quests and claims | `POST /api/v2/quests`, `GET /api/v2/quests`, `GET /api/v2/quests/{id}`, `POST /api/v2/quests/{id}/claim` with `partyId`, `POST /api/v2/quests/{id}/attempts/{attemptId}/release`, `GET /api/v2/parties/{id}/quest-attempts` |
-| Outcome and earnings | `POST /api/v2/quests/{id}/attempts/{attemptId}/resolve`, `GET /api/v2/parties/{id}/quest-stats` |
+| Guild and registration | Current: `GET /api/v2/guild`, `GET /api/v2/adventurer-classes`, `POST /api/v2/adventurers`, `GET /api/v2/adventurers/{id}` |
+| Party roster and rank | Current: `POST /api/v2/parties`, `GET /api/v2/parties/{id}`, `POST /api/v2/parties/{id}/members`, `DELETE /api/v2/parties/{id}/members/{adventurerId}`, `PUT /api/v2/parties/{id}/rank` |
+| Guild quests | Planned: `POST /api/v2/quests`, `GET /api/v2/quests`, `GET /api/v2/quests/{id}`, `POST /api/v2/quests/{id}/claim` with `partyId`, `POST /api/v2/quests/{id}/attempts/{attemptId}/release`, and `GET /api/v2/parties/{id}/quest-attempts` |
+| Outcome and earnings | Planned: `POST /api/v2/quests/{id}/attempts/{attemptId}/resolve`, `GET /api/v2/parties/{id}/quest-stats` |
 
 Return attempt IDs, quest IDs, timestamps, final status, and any recorded outcome and account in the party history. Use [HTTP conventions](API-GUIDELINES.md). For claims, distinguish an unknown resource from an ineligible roster or rank, an expired or closed quest, or exhausted party capacity. For outcomes, distinguish an unrelated attempt from one that already ended. Establish exact v2 payloads and error codes in the owning milestone plan. The Phase 1 quest edit route remains available in v1. Editing a v2 posting is outside this episode.
 

@@ -1,0 +1,32 @@
+info:
+  name: Reject removing an absent member
+  type: http
+  seq: 10
+  tags:
+    - party
+    - writes
+    - negative
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}/members/{{partyMemberId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId") || !bru.getVar("partyMemberId")) throw new Error("Run the party setup and successful removal first");
+    - type: tests
+      code: |-
+        test("returns the stable missing-member problem", () => {
+          expect(res.status).to.equal(404);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(404);
+          expect(res.body.code).to.equal("party_member_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Repeats the previous removal and expects 404; the original party and founder remain.

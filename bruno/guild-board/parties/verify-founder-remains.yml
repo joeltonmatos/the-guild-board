@@ -1,0 +1,37 @@
+info:
+  name: Verify the founder remains after a conflict
+  type: http
+  seq: 12
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}/members"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "adventurerId": "{{partyFounderId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId") || !bru.getVar("partyFounderId")) throw new Error("Run the party setup first");
+    - type: tests
+      code: |-
+        test("returns the unchanged one-member roster", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.members.map(member => member.adventurerId)).to.deep.equal([bru.getVar("partyFounderId")]);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Re-adding the founder is idempotent and verifies that the rejected final-member removal made no change.

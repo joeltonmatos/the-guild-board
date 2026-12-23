@@ -1,0 +1,17 @@
+info:
+  name: List adventurer classes
+  type: http
+  seq: 2
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/adventurer-classes"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Read the stable 16-class catalog. Expect 200 with codes, display names and specialties.

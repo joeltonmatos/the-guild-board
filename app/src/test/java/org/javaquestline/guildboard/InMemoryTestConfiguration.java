@@ -1,5 +1,9 @@
 package org.javaquestline.guildboard;
 
+import org.javaquestline.guildboard.guild.adapter.storage.InMemoryGuildStore;
+import org.javaquestline.guildboard.guild.application.GuildStore;
+import org.javaquestline.guildboard.party.adapter.storage.InMemoryPartyStore;
+import org.javaquestline.guildboard.party.application.PartyStore;
 import org.javaquestline.guildboard.quest.adapter.storage.InMemoryQuestStore;
 import org.javaquestline.guildboard.quest.application.QuestStore;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -11,5 +15,15 @@ public class InMemoryTestConfiguration {
   @Bean
   QuestStore questStore() {
     return new InMemoryQuestStore();
+  }
+
+  @Bean
+  GuildStore guildStore() {
+    return new InMemoryGuildStore();
+  }
+
+  @Bean
+  PartyStore partyStore() {
+    return new InMemoryPartyStore();
   }
 }

@@ -1,0 +1,18 @@
+info:
+  name: Remove party member
+  type: http
+  seq: 3
+  tags:
+    - manual
+    - writes
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v2/parties/{{manualPartyId}}/members/{{manualPartyMemberId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualPartyId and manualPartyMemberId for a current member. Expect 204. Removing the last member returns 409; removing an absent member returns 404.

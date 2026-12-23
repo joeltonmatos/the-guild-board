@@ -1,0 +1,37 @@
+info:
+  name: Repeat the same member addition
+  type: http
+  seq: 8
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}/members"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "adventurerId": "{{partyMemberId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyFounderId") || !bru.getVar("partyId") || !bru.getVar("partyMemberId")) throw new Error("Run the party setup first");
+    - type: tests
+      code: |-
+        test("repeating the addition leaves exactly two ordered members", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.members.map(member => member.adventurerId)).to.deep.equal([bru.getVar("partyFounderId"), bru.getVar("partyMemberId")]);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Confirms the failed second-party addition did not remove the member from its original party, and repeating that original addition is idempotent.

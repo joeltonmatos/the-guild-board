@@ -1,0 +1,38 @@
+info:
+  name: Reject an unsupported adventurer class
+  type: http
+  seq: 15
+  tags:
+    - validation
+    - writes
+    - negative
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Mira Ashwood",
+        "characterClass": "UNKNOWN"
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a stable invalid-request problem", () => {
+          expect(res.status).to.equal(400);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(400);
+          expect(res.body.code).to.equal("invalid_request");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Rejects a class code outside the configured catalog before creating a record.

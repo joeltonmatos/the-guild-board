@@ -13,6 +13,10 @@ Set the variables below in your local Bruno environment or replace the placehold
 | `manualQuestId` | Quest detail, claim, release and reports |
 | `manualAttemptId` | Release and reports for the selected attempt |
 | `manualPartyName` | Party claims list and claim request body |
+| `manualAdventurerId` | Guild adventurer detail |
+| `manualFounderAdventurerId` | Founder for standalone party creation |
+| `manualPartyId` | Party read or rank changed by standalone requests and roster operations |
+| `manualPartyMemberId` | Adventurer added to or removed from the selected party |
 
 For the browse request, enable region or difficulty in Params when needed. Both start off. For CLI requests with a query, include the chosen query parameters in the URL for compatibility with the pinned runner. Review the editable JSON before sending a write.
 
@@ -27,14 +31,14 @@ Start the application from `app/` using `./mvnw spring-boot:run` with JDK 25. Fr
 npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke --env local --bail
 
 # All scenario folders, including writes against the local test database
-npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke quests validation availability --env local --bail
+npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke quests validation availability guild parties --env local --bail
 ```
 
 The CLI installation is optional tooling for collection execution; it is not an application dependency. In Bruno desktop, select an environment and run the chosen test folder in sequence. Send requests in Endpoints individually. For another local port, override `baseUrl`, for example `--env-var baseUrl=http://127.0.0.1:18082`.
 
-`quests/` is an ordered, repeatable workflow: post → read → browse → claim → reject another/repeated claim → verify winning party → verify removal from the open board → list party claims → release → filter the reopened quest → reclaim → reject a stale release → record and read the original attempt report. Requests after posting depend on runtime `questId`, `questCreatedAt` and `attemptId`; run posting first if executing them individually. Setup clears those variables and captures IDs only after successful checks. `validation/` is independent and exercises transport errors and missing resources. No script persists IDs to environment files. The claim workflow derives fictional party names from its quest ID so repeat runs have independent capacity limits. `availability/` creates separate fixtures to exercise the three-claim cap, release, expiry, and partial edits.
+`quests/` is an ordered, repeatable workflow: post → read → browse → claim → reject another/repeated claim → verify winning party → verify removal from the open board → list party claims → release → filter the reopened quest → reclaim → reject a stale release → record and read the original attempt report. Requests after posting depend on runtime `questId`, `questCreatedAt` and `attemptId`; run posting first if executing them individually. Setup clears those variables and captures IDs only after successful checks. `guild/` registers two adventurers with the same display name, confirms distinct IDs, and reads the first record; run it in sequence because later requests use its runtime ID. `parties/` registers a founder and member, creates two parties, verifies exclusive membership and idempotent addition, removes a member, confirms that a party cannot lose its last member, reads the party and ordered roster, changes its rank to Silver, repeats the update, and reads it again. It resets runtime IDs at setup and captures only successful responses. `validation/` independently exercises transport errors and missing resources for the implemented API versions. No script persists IDs to environment files. The v1 claim workflow derives fictional party names from its quest ID so repeat runs have independent capacity limits. `availability/` creates separate fixtures to exercise the three-claim cap, release, expiry, and partial edits.
 
-The quest workflow leaves one claimed quest. The availability workflow creates five quests and finishes with three active claims under its own fictional party. No delete endpoint exists; use a disposable database for runs that should leave no lasting fixtures. The suite never assumes the shared open board is globally empty. The all-zero UUID is deliberately absent because application IDs are randomly generated; no request creates it. Query parameters appear both in the native fields and URL, as verified with this CLI.
+The quest workflow leaves one claimed quest. The availability workflow creates five quests and finishes with three active claims under its own fictional party. The guild workflow creates two adventurers. The party workflow creates three adventurers and two parties. The API has no whole-resource or adventurer deletion route, so use a disposable database for runs that should leave no lasting fixtures. The suite never assumes the shared open board is globally empty. The all-zero UUID is deliberately absent because application IDs are randomly generated; no request creates it. Query parameters appear both in the native fields and URL, as verified with this CLI.
 
 ## Operation coverage
 
@@ -50,19 +54,34 @@ The quest workflow leaves one claimed quest. The availability workflow creates f
 | POST /api/v1/quests/{id}/attempts/{attemptId}/release | `endpoints/quests/release-attempt.yml` | Release and stale release conflict |
 | POST /api/v1/quests/{id}/attempts/{attemptId}/report | `endpoints/quests/post-attempt-report.yml` | Create the ended attempt report |
 | GET /api/v1/quests/{id}/attempts/{attemptId}/report | `endpoints/quests/get-attempt-report.yml` | Read the saved report |
+| GET /api/v2/guild | `endpoints/guild/get-guild.yml` | `smoke/get-guild.yml` |
+| GET /api/v2/adventurer-classes | `endpoints/guild/list-adventurer-classes.yml` | `smoke/list-adventurer-classes.yml` |
+| POST /api/v2/adventurers | `endpoints/guild/register-adventurer.yml` | `guild/register-adventurer.yml`, duplicate-name workflow, invalid class and blank-name validation |
+| GET /api/v2/adventurers/{id} | `endpoints/guild/get-adventurer.yml` | `guild/read-adventurer.yml`, malformed and missing ID validation |
+| POST /api/v2/parties | `endpoints/parties/post-party.yml` | `parties/create-party.yml`, `parties/create-second-party.yml` |
+| GET /api/v2/parties/{id} | `endpoints/parties/get-party.yml` | `parties/read-party.yml`, `parties/read-party-rank.yml` |
+| POST /api/v2/parties/{id}/members | `endpoints/parties/add-party-member.yml` | `parties/add-member.yml`, idempotent addition and duplicate-membership conflict |
+| DELETE /api/v2/parties/{id}/members/{adventurerId} | `endpoints/parties/remove-party-member.yml` | `parties/remove-member.yml`, repeated removal and final-member conflict |
+| PUT /api/v2/parties/{id}/rank | `endpoints/parties/put-party-rank.yml` | `parties/set-party-rank.yml`, `parties/repeat-party-rank.yml` |
 
-All ten current operations are represented. No application operations are intentionally omitted. This collection complements the Java suite: it does not attempt to reproduce every length boundary or the concurrency test. No invented authentication, deletion, pagination or deployment endpoints are included. Response expectations are inline in request docs/tests rather than simulated saved server responses.
+All 19 current operations (health, nine v1 quest routes, and nine v2 guild-registry and party routes) are represented. This collection complements the Java suite: it does not attempt to reproduce every length boundary, five-member boundary, or concurrency test. No invented authentication, whole-resource deletion, pagination or deployment endpoints are included. Response expectations are inline in request docs/tests rather than simulated saved server responses.
 
 ## Source and validation evidence
 
-- Accepted contract: [DOMAIN-DESIGN.md](../../docs/DOMAIN-DESIGN.md).
-- Contract SHA-256: `0af9eda51d4d30b961a605231c1df8b629d40ff969cafbd98efaf6570e7d6d82`.
+- Accepted Phase 1 contract: [DOMAIN-DESIGN.md](../../docs/DOMAIN-DESIGN.md).
+- Phase 1 contract SHA-256: `77f6164aeed4e5a2639336cce3b86e691392fd31dec96e741122bed67cba930a`.
+- Guild registry contract: [guild registry and party-roster contract](../../docs/development/M5-guild-registry-and-party-rosters.md#http-contract-for-this-milestone).
+- Guild registry and party-roster contract SHA-256: `6ea44cbce2910a55b4342439518d9409b46bb1c3b911928a6d946d9cf4ebc007`.
 - Repository revision at creation: `b80ed3c89bcbef1c4e669eadbd36504119b28748`; API implementation was also inspected in the working tree.
-- API routes/DTOs/errors: `app/src/main/java/org/javaquestline/guildboard/quest/adapter/http/`; health configuration and tests also inspected.
+- API routes/DTOs/errors: `app/src/main/java/org/javaquestline/guildboard/quest/adapter/http/`, `app/src/main/java/org/javaquestline/guildboard/guild/adapter/http/`, and `app/src/main/java/org/javaquestline/guildboard/party/adapter/http/`; health configuration and tests also inspected.
 - Validated on 2026-12-09 with Bruno CLI 4.4.0 and Node 24.19.0, safe sandbox, default TLS validation. All **24 requests and 48 tests passed** against an isolated local process at port 18082 using the local environment plus a baseUrl override. Native query fields alone did not send filters in the first run; including their matching URL query resolved the issue and the entire suite then passed.
 - Revalidated on 2026-12-15 using Bruno CLI 4.4.0 and Node 24.19.0. `bru run --env local --env-var baseUrl=http://127.0.0.1:18083 --bail` passed all **31 requests and 55 tests** against the packaged app and an isolated PostgreSQL 18.7 database. The party list request disables URL re-encoding because the query already contains an encoded party name.
 - Verified the Endpoints folder on 2026-12-15 with Bruno CLI 4.4.0 against the isolated PostgreSQL app. Sent all **9 standalone operations** with manual inputs, including a party name containing spaces and an unfiltered open-board request. `bru run smoke quests validation --env local --env-var baseUrl=http://127.0.0.1:18083 --bail` passed **31 requests and 55 tests** and excluded standalone requests.
 - For quest availability and editing, Bruno CLI 4.4.0 passed **45 requests and 69 tests** against the local PostgreSQL app, using `bru run smoke quests validation availability --env local --env-var baseUrl=http://127.0.0.1:18084 --bail`. All ten standalone requests also passed, including PATCH with `manualQuestId`.
+- Revalidated on 2026-12-23 with Bruno CLI 4.4.0 against the PostgreSQL app: `bru run smoke quests validation availability guild parties --env local --env-var baseUrl=http://127.0.0.1:18085 --bail` passed **70 requests and 94 tests**.
+- Ran all four new standalone guild requests with manual inputs; they returned **200, 200, 201 and 200**. The GET-by-ID request used a registered adventurer UUID.
+- Ran the three standalone party requests with manual IDs; they returned **201, 200 and 204** for creation, member addition, and member removal.
+- Ran the two standalone party read and rank requests with manual IDs; both returned **200**. A follow-up read confirmed the `SILVER` rank persisted.
 - Remote environments were not called. Desktop import remains unverified. CLI packages and execution reports were kept outside the repository. Use `reports/` for optional local reports; it is ignored.
 
 When endpoints change, follow the [collection maintenance policy](../../docs/API-COLLECTIONS.md), inspect the full collection and update this coverage record and tests together.

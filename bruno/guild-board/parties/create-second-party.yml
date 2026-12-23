@@ -1,0 +1,38 @@
+info:
+  name: Create a second party
+  type: http
+  seq: 6
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "The Stonebridge Circle",
+        "founderAdventurerId": "{{otherFounderId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("otherFounderId")) throw new Error("Register a second founder first");
+    - type: tests
+      code: |-
+        test("creates a separate party", () => {
+          expect(res.status).to.equal(201);
+          bru.setVar("otherPartyId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after registering a second founder. The second party remains independent of the first party's roster.

@@ -2,11 +2,11 @@
 
 The first hands-on project in **Java Questline**. Build a Spring Boot REST API where tabletop RPG session facilitators post quests and adventuring parties browse and claim them. A party is a group of players. No tabletop RPG experience is needed.
 
-**Status:** The local API supports posting, filtering, reading and claiming quests. Parties can hold up to three active claims, release them and record reports for ended attempts. Open quests can carry a claim deadline and an optional prize. The API supports partial edits while no attempt is active. Claims are atomic, and quest data persists in PostgreSQL across restarts. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
+**Status:** The v1 API supports posting, filtering, reading and claiming quests. Parties can hold up to three active claims, release them and report ended attempts. Quests support deadlines, descriptive prizes and partial edits while no attempt is active. Claims are atomic, and quest data persists in PostgreSQL across restarts. The v2 API exposes the configured guild and its 16 adventurer classes, supports adventurer registration and lookup, and lets adventurers form and manage parties. Guild quest posting and claims are planned. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
 ## What we built
 
-The first delivery gives facilitators a quest board and adventuring parties a way to find and take quests. A facilitator can describe a quest, add a region, difficulty, claim deadline and prize, and edit its details while no party holds it. Parties can filter the board, hold up to three quests, release a claim and record an outcome for an ended attempt. The board preserves quests and attempt reports in PostgreSQL.
+The first delivery gives facilitators a quest board and adventuring parties a way to find and take quests. A facilitator can describe a quest, add a region, difficulty, claim deadline and descriptive prize, and edit its details while no party holds it. Parties can filter the board, hold up to three quests, release a claim and record an outcome for an ended attempt. The board preserves quests and attempt reports in PostgreSQL. The v2 guild registry provides the configured guild, its class catalog, adventurer registration and lookup, and party creation with roster additions, removals, reads and rank changes. Each adventurer can belong to one party, and a party can have at most five members. Guild quest posting, claims, attempt history, outcomes and earnings are planned work.
 
 Explore the [business flow and lifecycle](docs/OVERVIEW.md#how-the-quest-board-works), then try the demo below. The [roadmap](docs/ROADMAP.md) records the delivery scope and outstanding verification.
 
@@ -82,7 +82,7 @@ On Windows, use `.\mvnw.cmd` in PowerShell. For the integration test commands be
 
 From `app/`, `./mvnw --batch-mode --no-transfer-progress clean verify` runs fast tests with explicitly configured in-memory storage and needs no Docker. Use `./mvnw spotless:check` to check Java formatting and `./mvnw spotless:apply` to repair it; verification includes the check.
 
-The PostgreSQL suite runs the HTTP contract, ordering, timestamp and overlapping-claim checks against a dedicated database. **It deletes quest data in that database.** Use a database name ending in `_it`, a separate Compose project and port. From the project root, copy `.env.example` to `.env.postgres-it`, choose credentials, and set:
+The PostgreSQL suite runs the HTTP contract, ordering, timestamp, claim and party-roster concurrency checks against a dedicated database. It deletes quest data and creates adventurer and party fixtures in that database; those fixtures remain. Use a database name ending in `_it`, a separate Compose project and port. From the project root, copy `.env.example` to `.env.postgres-it`, choose credentials, and set:
 
 ```dotenv
 POSTGRES_DB=guild_board_it

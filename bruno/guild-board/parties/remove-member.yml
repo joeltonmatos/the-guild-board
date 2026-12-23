@@ -1,0 +1,28 @@
+info:
+  name: Remove the party member
+  type: http
+  seq: 9
+  tags:
+    - party
+    - writes
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}/members/{{partyMemberId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId") || !bru.getVar("partyMemberId")) throw new Error("Run the party workflow first");
+    - type: tests
+      code: |-
+        test("removes a non-founder member", () => {
+          expect(res.status).to.equal(204);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Removes the non-founder member from the first party. The party remains with its founder.

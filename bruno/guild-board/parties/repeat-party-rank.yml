@@ -1,0 +1,38 @@
+info:
+  name: Repeat the party rank update
+  type: http
+  seq: 15
+  tags:
+    - party
+    - writes
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}/rank"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "rank": "SILVER"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId")) throw new Error("Run the party workflow first");
+    - type: tests
+      code: |-
+        test("repeating the rank update keeps the same party", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.rank).to.equal("SILVER");
+          expect(res.body.members.map(member => member.adventurerId)).to.deep.equal([bru.getVar("partyFounderId")]);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Repeats the Silver update and verifies rank assignment does not alter the roster.

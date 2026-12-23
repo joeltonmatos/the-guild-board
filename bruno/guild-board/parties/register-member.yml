@@ -1,0 +1,39 @@
+info:
+  name: Register a party member
+  type: http
+  seq: 3
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Tarin Vale",
+        "characterClass": "FIGHTER"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId")) throw new Error("Create the party first");
+    - type: tests
+      code: |-
+        test("registers another adventurer", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.characterClass).to.equal("FIGHTER");
+          bru.setVar("partyMemberId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after creating the party to register a distinct, initially unassigned adventurer.

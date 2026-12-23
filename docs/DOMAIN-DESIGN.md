@@ -2,7 +2,7 @@
 
 This guide defines the quest board behavior and HTTP contract. See the [quest API plan](development/M1-quest-board-api.md), the [quest attempts plan](development/M3-quest-attempts-and-discovery.md) and the [availability and editing plan](development/M4-quest-availability-and-editing.md) for implementation work.
 
-This is the implemented v1 contract. See the [guild quest design](EPISODE-2-DESIGN.md) for the planned registered-party workflow.
+This is the implemented v1 contract. The [guild registry and party-roster contract](development/M5-guild-registry-and-party-rosters.md#http-contract-for-this-milestone) documents the separately implemented v2 registry and roster routes. See the [guild quest design](EPISODE-2-DESIGN.md) for the planned registered-party quest workflow.
 
 ## Quest and claim rules
 

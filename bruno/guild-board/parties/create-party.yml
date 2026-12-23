@@ -1,0 +1,41 @@
+info:
+  name: Create a Bronze party
+  type: http
+  seq: 2
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "The Lantern Company",
+        "founderAdventurerId": "{{partyFounderId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyFounderId")) throw new Error("Register the party founder first");
+    - type: tests
+      code: |-
+        test("creates the party with its founder", () => {
+          expect(res.status).to.equal(201);
+          expect(res.headers.location).to.equal("/api/v2/parties/" + res.body.id);
+          expect(res.body.rank).to.equal("BRONZE");
+          expect(res.body.members.map(member => member.adventurerId)).to.deep.equal([bru.getVar("partyFounderId")]);
+          bru.setVar("partyId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after registering the founder. The response initializes partyId for later requests.

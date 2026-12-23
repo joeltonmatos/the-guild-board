@@ -33,14 +33,14 @@ See the [roadmap](ROADMAP.md) for milestone assignments.
 
 ## Episode 2 · Guild quest management
 
-The [Episode 2 design](EPISODE-2-DESIGN.md) owns the proposed rules and HTTP surface. Each story is planned.
+The [Episode 2 design](EPISODE-2-DESIGN.md) owns the proposed rules and HTTP surface. Stories are sequenced by the roadmap; completed local acceptance is marked Done.
 
 | ID | Story | Dependencies | Acceptance example | Done |
 | --- | --- | --- | --- | --- |
-| GB-201 | Read the configured guild and its class catalog. | Phase 1 database | A fresh database and an upgraded database expose the same guild identity and 16 classes. Existing quest, attempt, and report data remains accessible. | No |
-| GB-202 | Register and view an adventurer. | GB-201 | Register a Scout with a name and optional description. The profile uses a generated ID. An unknown class returns `400`. | No |
-| GB-203 | Form a party and manage its roster. | GB-202 | Create a Bronze party with one adventurer. Add and remove members. A sixth member or an adventurer already in another party is rejected. Two parties racing for the same adventurer leave one membership. | No |
-| GB-204 | View a party and set its rank. | GB-203 | Read the roster with stable adventurer IDs and change the party's rank to Silver. An unsupported value returns `400`. | No |
+| GB-201 | Read the configured guild and its class catalog. | Phase 1 database | A fresh database and an upgraded database expose the same guild identity and 16 classes. Existing quest, attempt, and report data remains accessible. | Yes |
+| GB-202 | Register and view an adventurer. | GB-201 | Register a Scout with a name and optional description. The profile uses a generated ID. An unknown class returns `400`. | Yes |
+| GB-203 | Form a party and manage its roster. | GB-202 | Create a Bronze party with one adventurer. Add and remove members. A sixth member or an adventurer already in another party is rejected. Two parties racing for the same adventurer leave one membership. | Yes |
+| GB-204 | View a party and set its rank. | GB-203 | Read the roster with stable adventurer IDs and change the party's rank to Silver. An unsupported value returns `400`. | Yes |
 | GB-205 | Post and browse quests offered by the guild. | GB-201 | A guild quest has an issuer, difficulty, and numeric gold offer. The board lists available quests in posting order and can filter by region or difficulty. Each API version lists only its own quests and returns `404` for a cross-version detail request. | No |
 | GB-206 | Claim a guild quest with a qualified party. | GB-203, GB-204, GB-205 | A one-person party is denied. An eligible Bronze party can claim Easy and is denied Moderate. The fourth active claim is rejected. A race for the same quest leaves one winner. Cross-version writes return `404`. In particular, a valid name-based v1 claim against an open v2 quest leaves it open with no attempt. | No |
 | GB-207 | Release a guild claim and read a party's attempts. | GB-206 | Release frees one slot and leaves the attempt in history. A later claim receives a different ID. Roster changes conflict until the party releases or resolves its last active attempt. | No |

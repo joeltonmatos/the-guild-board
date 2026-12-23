@@ -1,0 +1,26 @@
+info:
+  name: Add party member
+  type: http
+  seq: 2
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties/{{manualPartyId}}/members"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "adventurerId": "{{manualPartyMemberId}}"
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualPartyId and an unassigned manualPartyMemberId. Expect 200 with the ordered updated roster. Re-adding an existing member returns the unchanged roster; a sixth member or membership in another party returns 409.

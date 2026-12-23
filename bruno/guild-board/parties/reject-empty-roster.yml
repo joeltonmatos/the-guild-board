@@ -1,0 +1,32 @@
+info:
+  name: Reject removing the final member
+  type: http
+  seq: 11
+  tags:
+    - party
+    - writes
+    - negative
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}/members/{{partyFounderId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId") || !bru.getVar("partyFounderId")) throw new Error("Run the party setup first");
+    - type: tests
+      code: |-
+        test("keeps at least one member in the party", () => {
+          expect(res.status).to.equal(409);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(409);
+          expect(res.body.code).to.equal("party_requires_member");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  A party cannot lose its last member. The follow-up addition checks that the founding roster remains unchanged.

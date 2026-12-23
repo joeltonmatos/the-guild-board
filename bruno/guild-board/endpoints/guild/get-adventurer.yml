@@ -1,0 +1,17 @@
+info:
+  name: Get adventurer
+  type: http
+  seq: 4
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/adventurers/{{manualAdventurerId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualAdventurerId to a registered adventurer UUID. Expect 200 with its guildId, name, class and optional description.

@@ -1,0 +1,29 @@
+info:
+  name: Read the party roster
+  type: http
+  seq: 13
+  tags:
+    - party
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/parties/{{partyId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyId")) throw new Error("Run the party workflow first");
+    - type: tests
+      code: |-
+        test("reads the Bronze party and ordered roster", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.rank).to.equal("BRONZE");
+          expect(res.body.members.map(member => member.adventurerId)).to.deep.equal([bru.getVar("partyFounderId")]);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Reads the party after the roster scenarios and confirms the surviving founder remains in join order.

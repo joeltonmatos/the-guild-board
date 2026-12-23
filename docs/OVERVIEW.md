@@ -50,7 +50,7 @@ The first delivery is a loopback-only Spring Boot API with PostgreSQL storage. I
 
 The baseline excludes account management, authentication, web UI, additional external integrations, runtime AI and public hosting.
 
-The [roadmap](ROADMAP.md) groups the implemented quest board and the planned guild workflow. See the [guild quest design](EPISODE-2-DESIGN.md) for the facilitator, registered party, and quest outcome flow.
+The [roadmap](ROADMAP.md) tracks the quest board and guild workflow. The current v2 API reads the configured guild and class catalog, supports adventurer registration and lookup, and allows parties to be formed and managed. Guild quest posting, claims, attempt history, outcomes, and earnings remain planned. See the [guild quest design](EPISODE-2-DESIGN.md) for the target flow.
 
 ## Validation
 

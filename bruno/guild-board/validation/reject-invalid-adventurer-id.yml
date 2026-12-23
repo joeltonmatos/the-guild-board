@@ -1,0 +1,28 @@
+info:
+  name: Reject an invalid adventurer ID
+  type: http
+  seq: 17
+  tags:
+    - validation
+    - negative
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/adventurers/not-a-uuid"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a stable invalid-request problem", () => {
+          expect(res.status).to.equal(400);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(400);
+          expect(res.body.code).to.equal("invalid_request");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Rejects a malformed adventurer UUID with the shared invalid-request problem code.

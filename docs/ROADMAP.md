@@ -14,7 +14,7 @@ Phase 1 is implemented through quest availability and editing. The application c
 
 ## Episode 2 · Guild quest management
 
-**Planned.** A facilitator posts a quest on behalf of a guild. Adventurers form a ranked party, qualify for a claim, and record the expedition's outcome. Delivery starts from the PostgreSQL-backed Phase 1 application. See the [Episode 2 design](EPISODE-2-DESIGN.md) for scope, rules, and the end-to-end demo.
+**M5 complete locally; M6 planned.** Guild registry and party-roster operations are implemented. The next planned work adds guild quests and qualified claims before attempt history and outcomes. See the [Episode 2 design](EPISODE-2-DESIGN.md) for scope, rules, and the end-to-end demo.
 
 | Milestone | Stories | Starting point | Completion |
 | --- | --- | --- | --- |

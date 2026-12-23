@@ -1,0 +1,38 @@
+info:
+  name: Register another party founder
+  type: http
+  seq: 5
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Rowan Pike",
+        "characterClass": "ARCHER"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("partyMemberId")) throw new Error("Register and add a party member first");
+    - type: tests
+      code: |-
+        test("registers an unassigned adventurer for a second party", () => {
+          expect(res.status).to.equal(201);
+          bru.setVar("otherFounderId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Prepares a second party so the workflow can test that an adventurer cannot belong to two parties.

@@ -1,0 +1,41 @@
+info:
+  name: Register a duplicate display name
+  type: http
+  seq: 2
+  tags:
+    - guild
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Mira Ashwood",
+        "characterClass": "SCOUT"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildAdventurerId")) throw new Error("Register the first adventurer first");
+    - type: tests
+      code: |-
+        test("allows a duplicate name with a distinct ID", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.name).to.equal("Mira Ashwood");
+          expect(res.body.id).to.be.a("string").and.not.equal(bru.getVar("guildAdventurerId"));
+          expect(res.body).not.to.have.property("description");
+          bru.setVar("duplicateAdventurerId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after registering the first adventurer. A repeated display name creates a separate record.
