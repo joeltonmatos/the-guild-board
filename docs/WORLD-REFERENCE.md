@@ -46,7 +46,7 @@ The established examples Mira Ashwood and the Lantern Company are fictional part
 
 The Whispering Reach lies at the continent's central river junction. Ridge roads lead west into the Ashen Highlands and north toward the Frostbound Peaks. Downriver, the Drowned Vale opens into wetlands and eventually reaches the Saltwind Coast. Routes are narrative connections, not a modeled graph, and no precise distances are asserted.
 
-The following tables define one continent, five regions and fifteen locations. Codes are stable seed keys; uppercase classifications match the geography design. Tags are data, not rules. The region descriptions below the table and location descriptions in each region are the initial descriptive content. Review and polish them before generating SQL; preserve the agreed codes and hierarchy. Assign stable UUIDs in the population implementation.
+The following tables define one continent, five regions and fifteen locations. Codes are stable seed keys; uppercase classifications match the geography design. Tags are data, not rules. The region descriptions below the table and location descriptions in each region are the initial descriptive content. Review and polish them before generating SQL; preserve the agreed codes and hierarchy. The [seed identities](#seed-identities) are shared across installations.
 
 | Code | Region | Terrain | Climate | Tags |
 | --- | --- | --- | --- | --- |
@@ -127,6 +127,32 @@ Strong winds, rocky coves and shifting shoals shape life at the continental edge
 | stormhaven | Stormhaven | CITY | A sheltered harbor with salt stores, a repair yard and a busy quay. Inland traders meet coastal carriers here to exchange cargo. | harbor, market |
 | broken-lighthouse | Broken Lighthouse | RUINS | A weather-damaged stone beacon stands on a rocky headland above a shallow reef. Its old signal equipment is unusable and the stair is partly collapsed. | beacon, storm-damage |
 | tideglass | Tideglass | VILLAGE | A fishing settlement beside tide pools and a narrow boat landing. Glassy pebbles are exchanged as charms, while local crews maintain shared weather records. | fishing, tide-pools |
+
+## Seed identities
+
+| Resource | Code | UUID |
+| --- | --- | --- |
+| Continent | `vardheim` | `5490d928-6d09-5fc3-8707-6809c20c4d03` |
+| Region | `ashen-highlands` | `51c60071-17be-5341-ac51-3c661a2cd6d1` |
+| Region | `whispering-reach` | `d2450499-6649-5680-808e-e6164211760e` |
+| Region | `frostbound-peaks` | `f21546ba-35ee-52f4-929b-43b784099f2c` |
+| Region | `drowned-vale` | `727e0a1e-220d-5e03-a2ee-cd7b8e4a7237` |
+| Region | `saltwind-coast` | `18713b95-d487-5e53-a43e-0317adfd5304` |
+| Location | `emberhold` | `baee920a-ec15-5ced-8094-d128810c3b72` |
+| Location | `hollow-watch` | `2d709ca3-5e9a-550c-9703-c72f49c7b2c7` |
+| Location | `cinderstep-quarry` | `9382d395-7b00-5ebd-865a-d1e458dd821d` |
+| Location | `thornhaven` | `6d552ab9-4b6a-50d3-99fc-851fce55150d` |
+| Location | `moonroot-grove` | `058b6047-9768-59cc-a543-465c0acf0ebb` |
+| Location | `alderford` | `0e5577e9-1526-59b1-b9ad-2d39cd26d78f` |
+| Location | `wintergate` | `5f618c4d-045b-5af5-a4ce-78bcceb20e76` |
+| Location | `silent-pass` | `b6713d6d-75bb-526c-a1c2-5200bd28d7eb` |
+| Location | `cairnlight-shelter` | `65fa0a4a-0044-598d-ad1b-75b02fd7f4e8` |
+| Location | `mirewatch` | `2acb1520-77f6-5a61-9f5d-825663feac2c` |
+| Location | `sunken-sanctuary` | `6425fcaf-a792-5d22-9b45-89a13b2cf278` |
+| Location | `reedcross` | `bcf41ff6-952d-535c-8eee-58bd852304fa` |
+| Location | `stormhaven` | `2ee21dcd-70bd-5d4b-8e91-a4f26d9a0658` |
+| Location | `broken-lighthouse` | `7dc918f8-8bc3-5b40-a37e-1feb685e5b58` |
+| Location | `tideglass` | `bfe62e92-60d9-56be-91aa-3a56bbfa5dae` |
 
 ## Practical use in fixtures and quest writing
 

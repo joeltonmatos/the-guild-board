@@ -1,0 +1,26 @@
+info:
+  name: Edit continent
+  type: http
+  seq: 4
+  tags:
+    - manual
+    - writes
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v2/continents/{{manualContinentId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "An updated description."
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualContinentId and edit the supplied fields. Expect 200. This changes the selected record.

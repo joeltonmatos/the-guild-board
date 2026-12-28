@@ -17,9 +17,12 @@ class GuildEntity {
   @Column(name = "name", nullable = false, length = 80)
   private String name;
 
+  @Column(name = "location_id", nullable = false)
+  private UUID locationId;
+
   protected GuildEntity() {}
 
   Guild toDomain() {
-    return new Guild(id, name);
+    return new Guild(id, name, locationId);
   }
 }

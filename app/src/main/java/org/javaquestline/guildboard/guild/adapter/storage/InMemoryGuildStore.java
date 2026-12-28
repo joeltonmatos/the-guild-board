@@ -14,7 +14,8 @@ public class InMemoryGuildStore implements GuildStore {
   @Override
   public Optional<Guild> findById(UUID id) {
     return Guild.CONFIGURED_ID.equals(id)
-        ? Optional.of(new Guild(Guild.CONFIGURED_ID, Guild.CONFIGURED_NAME))
+        ? Optional.of(
+            new Guild(Guild.CONFIGURED_ID, Guild.CONFIGURED_NAME, Guild.CONFIGURED_HOME_ID))
         : Optional.empty();
   }
 

@@ -1,0 +1,34 @@
+info:
+  name: Create region
+  type: http
+  seq: 7
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/regions"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "code": "example-region",
+        "name": "Example region",
+        "description": "A fictional catalog record.",
+        "continentId": "{{manualContinentId}}",
+        "terrain": "FOREST",
+        "climate": "TEMPERATE",
+        "tags": [
+          "trade"
+        ]
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Choose a unique code and supply any parent ID from the catalog. Expect 201 and a Location header.

@@ -40,6 +40,20 @@ class GuildPostgresIT extends GuildHttpTest {
           .isEqualTo("The Guild Board");
       assertThat(sql.queryForObject("SELECT to_regclass(?)", String.class, schema + ".adventurers"))
           .isEqualTo(schema + ".adventurers");
+      assertThat(sql.queryForObject("SELECT count(*) FROM " + schema + ".continents", Long.class))
+          .isEqualTo(1L);
+      assertThat(sql.queryForObject("SELECT count(*) FROM " + schema + ".regions", Long.class))
+          .isEqualTo(5L);
+      assertThat(sql.queryForObject("SELECT count(*) FROM " + schema + ".locations", Long.class))
+          .isEqualTo(15L);
+      sql.update(
+          "UPDATE " + schema + ".continents SET name = 'Edited Vardheim' WHERE code = 'vardheim'");
+      Flyway.configure().dataSource(datasource).schemas(schema).load().migrate();
+      assertThat(
+              sql.queryForObject(
+                  "SELECT name FROM " + schema + ".continents WHERE code = 'vardheim'",
+                  String.class))
+          .isEqualTo("Edited Vardheim");
     } finally {
       sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
     }

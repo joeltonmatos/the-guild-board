@@ -1,0 +1,28 @@
+info:
+  name: Create continent
+  type: http
+  seq: 3
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/continents"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "code": "example-continent",
+        "name": "Example continent",
+        "description": "A fictional catalog record."
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Choose a unique code and supply any parent ID from the catalog. Expect 201 and a Location header.

@@ -1,0 +1,33 @@
+info:
+  name: Create location
+  type: http
+  seq: 11
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/locations"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "code": "example-location",
+        "name": "Example location",
+        "description": "A fictional catalog record.",
+        "regionId": "{{manualRegionId}}",
+        "type": "LANDMARK",
+        "tags": [
+          "trail"
+        ]
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Choose a unique code and supply any parent ID from the catalog. Expect 201 and a Location header.

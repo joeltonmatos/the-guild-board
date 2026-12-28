@@ -1,0 +1,17 @@
+info:
+  name: List continents
+  type: http
+  seq: 1
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/continents"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Expect 200 and rows sorted by code.

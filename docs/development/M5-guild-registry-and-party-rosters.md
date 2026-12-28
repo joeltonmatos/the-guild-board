@@ -1,6 +1,6 @@
 # M5 · Guild registry and party rosters
 
-**Status:** Implementation and local acceptance complete. Destination CI remains pending. Owns GB-201, GB-202, GB-203, and GB-204 in the [backlog](../BACKLOG.md).
+**Status:** Merged into `main` with local acceptance and GitHub verification complete. Owns GB-201–204 in the [backlog](../BACKLOG.md).
 
 ## Baseline and outcome
 
@@ -69,4 +69,5 @@ Keep a unique membership for each adventurer. Use the party row to serialize siz
 | Party formation, roster, and concurrency checks | Passed locally: HTTP and PostgreSQL tests cover atomic founding membership, the five-member limit, idempotency, removal constraints, exclusive membership races, the final-slot race, ordered reads, rank replacement, invalid ranks and restart persistence. |
 | PostgreSQL upgrade, restart, and Phase 1 regression checks | Passed locally on 2026-12-23 with `-Ppostgres-it clean verify`; all 48 PostgreSQL integration tests and 34 fast tests passed against the disposable database. The 10 migrations validated, fresh-schema and V9 upgrade checks passed, rank and registry state survived restart, and legacy quest regression passed. |
 | M5-only scope after cleanup | `clean verify` passed on 2026-12-23 with 34 tests and formatting. PostgreSQL and Bruno were not rerun during the cleanup; the earlier M5 acceptance results above remain the recorded evidence. |
-| Bruno and destination CI | Bruno CLI 4.4.0 passed 70 scenario requests and 94 checks. The two GB-204 standalone party requests returned `200`; a follow-up read confirmed the updated `SILVER` rank. Destination CI remains pending. |
+| Bruno | Bruno CLI 4.4.0 passed 70 scenario requests and 94 checks. The two GB-204 standalone party requests returned `200`. A follow-up read confirmed the updated `SILVER` rank. |
+| GitHub verification | The `verify` and `postgres` jobs passed on merge commit `13e8fbd`. [GitHub Actions run](https://github.com/joeltonmatos/the-guild-board/actions/runs/52297244318) |
