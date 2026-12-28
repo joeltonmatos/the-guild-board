@@ -14,6 +14,11 @@ import org.javaquestline.guildboard.party.domain.PartyRank;
 import org.javaquestline.guildboard.quest.application.QuestService;
 import org.javaquestline.guildboard.quest.domain.Quest;
 import org.javaquestline.guildboard.quest.domain.QuestReport;
+import org.javaquestline.guildboard.questtemplate.application.QuestTemplateService;
+import org.javaquestline.guildboard.questtemplate.domain.QuestTemplate;
+import org.javaquestline.guildboard.questtemplate.domain.QuestTemplate.Category;
+import org.javaquestline.guildboard.questtemplate.domain.QuestTemplate.Details;
+import org.javaquestline.guildboard.questtemplate.domain.QuestTemplate.Difficulty;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -30,7 +35,21 @@ class PostgresRestartIT {
     Quest open;
     Quest claimed;
     QuestReport report;
+    QuestTemplate archivedTemplate;
     try (var app = start()) {
+      var templates = app.getBean(QuestTemplateService.class);
+      var template =
+          templates.create(
+              new Details(
+                  "Restart template",
+                  "Preserve the template.",
+                  Category.RESCUE,
+                  "Find a lost traveler",
+                  "Search the riverbank.",
+                  Difficulty.EASY,
+                  80,
+                  List.of("river")));
+      archivedTemplate = templates.archive(template.id());
       var guildService = app.getBean(GuildService.class);
       guild = guildService.readConfiguredGuild();
       adventurer = guildService.registerAdventurer("Mira Ashwood", "SCOUT", "A marsh courier.");
@@ -59,6 +78,10 @@ class PostgresRestartIT {
     }
     try (var app = start()) {
       var guildService = app.getBean(GuildService.class);
+      var templates = app.getBean(QuestTemplateService.class);
+      assertThat(templates.read(archivedTemplate.id())).isEqualTo(archivedTemplate);
+      assertThat(templates.list(Category.RESCUE, Difficulty.EASY, "river"))
+          .doesNotContain(archivedTemplate);
       assertThat(guildService.readConfiguredGuild()).isEqualTo(guild);
       assertThat(guildService.readAdventurer(adventurer.id())).isEqualTo(adventurer);
       assertThat(guildService.listClasses()).isEqualTo(classes);

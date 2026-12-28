@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Facilitators need reusable quest ideas and the ability to maintain the guild board when circumstances change. Templates are independent catalog entries; published quests own their own state, identity and historical attempts. Editing and cancellation extend the registered-party workflow in the [guild quest design](EPISODE-2-DESIGN.md). The [roadmap](ROADMAP.md) and [backlog](BACKLOG.md#quest-catalog-and-lifecycle-enhancements) define delivery and integration dependencies.
+Facilitators need reusable quest ideas and the ability to maintain the guild board when circumstances change. Templates are independent catalog entries. Published quests own their state, identity, and historical attempts. Editing and cancellation extend the registered-party workflow in the [guild quest design](EPISODE-2-DESIGN.md). The [development plan](development/M9-quest-catalog-and-lifecycle-enhancements.md) specifies the implementation sequence and verification. The [backlog](BACKLOG.md#quest-catalog-and-lifecycle-enhancements) defines story dependencies.
 
 Preserve all Phase 1 behavior, including its existing PATCH route, legacy region labels, and separate outcome reporting semantics. No AI generation, recurring quest scheduler, permissions, template engine, inventory, or physical deletion is in scope.
 
@@ -19,7 +19,7 @@ The `questtemplate` capability owns independent templates, their maintenance and
 | suggestedTitle | Required default quest title, 1–120 characters |
 | suggestedDescription | Required default quest description, 1–1,000 characters |
 | defaultDifficulty | EASY, MODERATE or HARD |
-| defaultRewardGold | Nonnegative whole gold, same valid range as direct v2 posting |
+| defaultRewardGold | Whole gold from 0 to 2,147,483,647, shared with direct v2 posting |
 | tags | Optional distinct lowercase hyphenated labels, up to ten of 40 characters |
 | active | Server-controlled; true at creation |
 | createdAt, updatedAt | Server-controlled UTC instants |
@@ -54,7 +54,7 @@ Use the [HTTP guidelines](API-GUIDELINES.md), including Problem Details and stab
 | PATCH /api/v2/quests/{id} | 200 with updated open guild quest |
 | POST /api/v2/quests/{id}/cancel | 200 with terminal CANCELLED quest |
 
-Invalid input returns 400, unknown resources 404 and disallowed transitions 409. Do not allow clients to patch IDs, timestamps, archive flags, quest state, workflow or historical fields. Editing archived templates conflicts. Define exact schema, posting gold range, error precedence and problem codes at kickoff in the owning plan.
+Invalid input returns 400, unknown resources 404 and disallowed transitions 409. Do not allow clients to patch IDs, timestamps, archive flags, quest state, workflow or historical fields. Editing archived templates conflicts. The [development plan](development/M9-quest-catalog-and-lifecycle-enhancements.md#problem-details) records validation precedence and problem codes.
 
 ### Publish from template
 

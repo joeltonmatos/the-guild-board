@@ -1,0 +1,26 @@
+info:
+  name: Verify the archived template is absent
+  type: http
+  seq: 5
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/quest-templates?category=ESCORT&difficulty=EASY&tag={{catalogTemplateTag}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("catalogTemplateId")) throw new Error("Create a template first");
+    - type: tests
+      code: |-
+        test("excludes the archived template", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.map(template => template.id)).to.not.include(bru.getVar("catalogTemplateId"));
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  The active browse excludes the captured template.

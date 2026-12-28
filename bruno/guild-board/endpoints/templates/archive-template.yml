@@ -1,0 +1,15 @@
+info:
+  name: Archive template
+  type: http
+  seq: 5
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quest-templates/{{manualQuestTemplateId}}/archive"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualQuestTemplateId. Expect 200 with active false. A repeat returns 409.

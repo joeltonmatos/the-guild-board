@@ -1,0 +1,33 @@
+info:
+  name: Create template
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quest-templates"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Medicine convoy",
+        "description": "A reusable escort assignment.",
+        "category": "ESCORT",
+        "suggestedTitle": "Escort a medicine convoy",
+        "suggestedDescription": "Follow the river to the next settlement.",
+        "defaultDifficulty": "EASY",
+        "defaultRewardGold": 80,
+        "tags": [
+          "medicine",
+          "trade-roads"
+        ]
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Edit the JSON fields before sending. Expect 201 with a Location header.

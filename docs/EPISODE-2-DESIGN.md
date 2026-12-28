@@ -13,7 +13,7 @@ A facilitator offers a quest on behalf of one guild. The [geography catalog](GEO
 | Guild | One configured guild with a stable ID and display name. It registers adventurers and is the issuer of guild quests. The service supplies the issuer on posting. |
 | Adventurer | A guild registration with a generated ID, required name, one class, and optional short description. Names may repeat. |
 | Party | A registered group with a generated ID, name, guild, rank, and roster. Membership references an adventurer by ID. |
-| Quest | The guild's posting with a generated ID, title, description, difficulty, and a whole-gold offer (`rewardGold`, zero for unpaid). It can carry a region label, deadline, and descriptive prize. The geography integration adds an optional target location by ID; see its design for compatible filtering. The posting owns availability. |
+| Quest | The guild's posting with a generated ID, title, description, difficulty, and a whole-gold offer (`rewardGold` from 0 to 2,147,483,647, with zero for unpaid). It can carry a region label, deadline, and descriptive prize. The geography integration adds an optional target location by ID; see its design for compatible filtering. The posting owns availability. |
 | Quest Attempt | A particular party's claim. Record the party ID, the name at claim time, start and end times, and promised gold at claim time. An ended attempt retains its outcome and any recorded report. |
 | Party quest statistics | A view over that party's guild attempts. Return active, successful, failed, and released counts plus `questGoldEarned`, the sum of promised gold on successful attempts. This is lifetime quest income. |
 

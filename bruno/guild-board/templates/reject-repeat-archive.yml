@@ -1,0 +1,26 @@
+info:
+  name: Reject a repeated archive
+  type: http
+  seq: 7
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quest-templates/{{catalogTemplateId}}/archive"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("catalogTemplateId")) throw new Error("Create a template first");
+    - type: tests
+      code: |-
+        test("returns a conflict for the archived template", () => {
+          expect(res.status).to.equal(409);
+          expect(res.body.code).to.equal("quest_template_archived");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Repeat the archive and check the Problem Details code.

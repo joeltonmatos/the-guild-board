@@ -63,13 +63,13 @@ The [geography design](GEOGRAPHY-DESIGN.md) owns the model and HTTP operations; 
 
 ### Quest catalog and lifecycle enhancements
 
-The [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) owns template behavior, editing and cancellation. Catalog work does not require the registered-party workflow.
+The [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) owns template behavior, editing, and cancellation. The [M9 development plan](development/M9-quest-catalog-and-lifecycle-enhancements.md) defines the implementation and verification sequence. The template catalog can start from the Phase 1 database.
 
 | ID | Story | Dependencies | Acceptance example | Done |
 | --- | --- | --- | --- | --- |
-| GB-217 | Create and read reusable quest templates. | Phase 1 database | Create a template with a category, suggested title and description, difficulty and gold; read its generated ID after restart. Invalid values do not persist. | No |
-| GB-218 | Browse quest templates by category, difficulty and tags. | GB-217 | Combine filters, return a deterministic list and return an empty array for no matches. Unsupported classifications return an invalid-request error. | No |
-| GB-219 | Edit and archive templates. | GB-217 | Edit suggested values while a template is active; archive it without deleting history. An archived template remains readable by ID and is excluded from active discovery. | No |
+| GB-217 | Create and read reusable quest templates. | Phase 1 database | Create a template with a category, suggested title and description, difficulty and gold; read its generated ID after restart. Invalid values do not persist. | Yes |
+| GB-218 | Browse quest templates by category, difficulty and tags. | GB-217 | Combine filters, return a deterministic list and return an empty array for no matches. Unsupported classifications return an invalid-request error. | Yes |
+| GB-219 | Edit and archive templates. | GB-217 | Edit suggested values while a template is active; archive it without deleting history. An archived template remains readable by ID and is excluded from active discovery. | Yes |
 | GB-220 | Publish a guild quest from a template. | GB-205, GB-217, GB-219 | Publish two independent quests from one active template, optionally overriding suggested values. The same posting validation applies as direct creation. The template ID is traceable; edits to the template do not change posted quests, and archived templates cannot be used. | No |
 | GB-221 | Edit an available guild quest. | GB-205 | A valid partial edit changes posting details while open, including gold, and preserves identity and history. Location can be edited when its catalog integration is delivered. Invalid or read-only fields are rejected. | No |
 | GB-222 | Cancel an open guild quest. | GB-205 | A cancelled quest remains readable as CANCELLED, is absent from the open board after restart, and rejects subsequent cancellation and edits. Existing attempts and reports are retained. | No |

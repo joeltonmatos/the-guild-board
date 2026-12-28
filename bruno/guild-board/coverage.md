@@ -11,6 +11,7 @@ Set the variables below in your local Bruno environment or replace the placehold
 | Variable | Used for |
 | --- | --- |
 | `manualContinentId`, `manualRegionId`, `manualLocationId` | Geography detail, patch, and parent IDs for creation |
+| `manualQuestTemplateId` | Quest template reads, edits, and archival |
 | `manualQuestId` | Quest detail, claim, release and reports |
 | `manualAttemptId` | Release and reports for the selected attempt |
 | `manualPartyName` | Party claims list and claim request body |
@@ -32,7 +33,7 @@ Start the application from `app/` using `./mvnw spring-boot:run` with JDK 25. Fr
 npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke --env local --bail
 
 # All scenario folders, including writes against the local test database
-npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke quests validation availability guild parties geography --env local --bail
+npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke quests validation availability guild parties geography templates --env local --bail
 ```
 
 The CLI installation is optional tooling for collection execution; it is not an application dependency. In Bruno desktop, select an environment and run the chosen test folder in sequence. Send requests in Endpoints individually. For another local port, override `baseUrl`, for example `--env-var baseUrl=http://127.0.0.1:18082`.
@@ -77,11 +78,17 @@ The quest workflow leaves one claimed quest. The availability workflow creates f
 | GET /api/v2/locations/{id} | `endpoints/geography/get-location.yml` | Guild home chain |
 | POST /api/v2/locations | `endpoints/geography/post-location.yml` | PostgreSQL HTTP tests |
 | PATCH /api/v2/locations/{id} | `endpoints/geography/patch-location.yml` | PostgreSQL HTTP tests |
+| POST /api/v2/quest-templates | `endpoints/templates/post-template.yml` | Template maintenance scenario |
+| GET /api/v2/quest-templates | `endpoints/templates/list-templates.yml` | Combined filters and archive visibility |
+| GET /api/v2/quest-templates/{id} | `endpoints/templates/get-template.yml` | Read an archived template |
+| PATCH /api/v2/quest-templates/{id} | `endpoints/templates/patch-template.yml` | Edit default gold |
+| POST /api/v2/quest-templates/{id}/archive | `endpoints/templates/archive-template.yml` | Archive and repeated-archive conflict |
 
-All 31 current operations are represented. The read-only `geography/` folder follows the guild home to Thornhaven and The Whispering Reach, and checks the missing-location problem. Standalone creates and edits change the selected database. This collection complements the Java suite: it does not attempt to reproduce every length boundary, five-member boundary, or concurrency test. No invented authentication, whole-resource deletion, pagination or deployment endpoints are included. Response expectations are inline in request docs/tests rather than simulated saved server responses.
+All 36 current operations are represented. The `templates/` scenario leaves one archived template per run. The read-only `geography/` folder follows the guild home to Thornhaven and The Whispering Reach, and checks the missing-location problem. Standalone creates and edits change the selected database. This collection complements the Java suite: it does not attempt to reproduce every length boundary, five-member boundary, or concurrency test. No invented authentication, whole-resource deletion, pagination or deployment endpoints are included. Response expectations are inline in request docs/tests rather than simulated saved server responses.
 
 ## Source and validation evidence
 
+- Quest template contract: [Template catalog contract](../../docs/development/M9-quest-catalog-and-lifecycle-enhancements.md#template-catalog-contract).
 - Geography contract: [Geography development plan](../../docs/development/M8-geography-and-location-catalog.md#catalog-http-contract).
 - Accepted Phase 1 contract: [DOMAIN-DESIGN.md](../../docs/DOMAIN-DESIGN.md).
 - Phase 1 contract SHA-256: `77f6164aeed4e5a2639336cce3b86e691392fd31dec96e741122bed67cba930a`.
@@ -98,6 +105,7 @@ All 31 current operations are represented. The read-only `geography/` folder fol
 - Ran the three standalone party requests with manual IDs; they returned **201, 200 and 204** for creation, member addition, and member removal.
 - Ran the two standalone party read and rank requests with manual IDs; both returned **200**. A follow-up read confirmed the `SILVER` rank persisted.
 - Geography verification on 2026-12-28 with Bruno CLI 4.4.0 against the packaged app and disposable PostgreSQL 18.7: `bru run smoke geography --env local --env-var baseUrl=http://127.0.0.1:18086 --bail` passed 8 requests and 10 tests. `bru run endpoints/geography` with the same environment and the three manual geography IDs returned the expected 200 and 201 statuses for all 12 standalone operations.
+- Template verification on 2026-12-28 with Bruno CLI 4.4.0: `bru run smoke templates --env local --env-var baseUrl=http://127.0.0.1:18087 --bail` passed 11 requests and 13 tests. `bru run endpoints/templates` with the same environment and a fixture `manualQuestTemplateId` returned the documented status for all five standalone operations.
 - Remote environments were not called. Desktop import remains unverified. CLI packages and execution reports were kept outside the repository. Use `reports/` for optional local reports; it is ignored.
 
 When endpoints change, follow the [collection maintenance policy](../../docs/API-COLLECTIONS.md), inspect the full collection and update this coverage record and tests together.
