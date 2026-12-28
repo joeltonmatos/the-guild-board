@@ -1,0 +1,47 @@
+info:
+  name: Register an adventurer
+  type: http
+  seq: 1
+  tags:
+    - guild
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Mira Ashwood",
+        "characterClass": "SCOUT",
+        "description": "A courier who knows the marsh paths."
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("guildAdventurerId", "");
+        bru.setVar("duplicateAdventurerId", "");
+    - type: tests
+      code: |-
+        test("creates a guild adventurer", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.id).to.be.a("string").and.not.empty;
+          expect(res.body.guildId).to.equal("00000000-0000-0000-0000-000000000001");
+          expect(res.body.name).to.equal("Mira Ashwood");
+          expect(res.body.characterClass).to.equal("SCOUT");
+          expect(res.body.description).to.equal("A courier who knows the marsh paths.");
+          expect(res.headers.location).to.equal("/api/v2/adventurers/" + res.body.id);
+          bru.setVar("guildAdventurerId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Workflow setup. Creates a fictional adventurer and captures its ID for the following requests.
+  The API has no delete route; this record remains in the selected database.

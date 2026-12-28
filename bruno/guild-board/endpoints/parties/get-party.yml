@@ -1,0 +1,17 @@
+info:
+  name: Get party
+  type: http
+  seq: 4
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/parties/{{manualPartyId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualPartyId to a registered party UUID. Expect 200 with its rank and roster in join order, or 404 for an unknown party.

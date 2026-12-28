@@ -1,0 +1,27 @@
+info:
+  name: Create party
+  type: http
+  seq: 1
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "The Lantern Company",
+        "founderAdventurerId": "{{manualFounderAdventurerId}}"
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualFounderAdventurerId to an unassigned registered adventurer UUID. Expect 201 with a Bronze party containing its founder and a detail URI in Location. This creates a party; no party deletion route exists.

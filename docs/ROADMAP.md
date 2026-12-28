@@ -14,7 +14,7 @@ Phase 1 is implemented through quest availability and editing. The application c
 
 ## Episode 2 · Guild quest management
 
-The delivery expands the PostgreSQL-backed quest board with registered parties, qualified claims and outcomes, a geographic catalog, and reusable quest templates and lifecycle operations. See the [guild quest design](EPISODE-2-DESIGN.md), [geography design](GEOGRAPHY-DESIGN.md), and [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md).
+**M5 implementation and local verification are complete; the remaining guild quest workflow, geography catalog, and quest-template/lifecycle capabilities are planned.** The [guild quest design](EPISODE-2-DESIGN.md), [geography design](GEOGRAPHY-DESIGN.md), and [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) describe their respective scopes.
 
 | Milestone | Stories | Starting point | Completion | Status |
 | --- | --- | --- | --- | --- |
@@ -24,6 +24,6 @@ The delivery expands the PostgreSQL-backed quest board with registered parties, 
 | M8 · Geography and location catalog | GB-211–216 | Phase 1 for catalog and seed; GB-201 and GB-205 for the respective integration stories | The original world is automatically populated on a fresh or upgraded database. Continents, regions and locations can be browsed and maintained; a guild has a home settlement and located quests can be discovered by region. | To do |
 | M9 · Quest catalog and lifecycle enhancements | GB-217–223 | Phase 1 for templates; GB-205 for posting from templates, editing and cancellation; GB-206 and GB-208 for final lifecycle verification | Facilitators can maintain reusable templates, post independent quests from them, edit available postings and cancel open quests without losing history. Concurrent claims and closed quests are protected. | To do |
 
-`To do`, `In progress` and `Done` describe delivery status. The backlog's story dependencies determine what is ready; milestone numbers identify delivery objectives, not a mandatory execution sequence. Independent stories in different milestones may proceed concurrently. M5 is reported in progress by the POD; no implementation or verification is inferred from that status.
+`To do`, `In progress` and `Done` describe delivery status. The backlog's story dependencies determine what is ready; milestone numbers identify delivery objectives, not a mandatory execution sequence. Independent stories in different milestones may proceed concurrently. M5 implementation and local verification are recorded in the handoff; review and destination CI remain pending.
 
 Prepare or refresh the owning milestone plan at kickoff against the actual code and schema. Agree on cross-capability contracts before integration, and coordinate Flyway migration numbering with the other contributors before merging. The [handoff](RESUME.md) records observed evidence and outstanding checks.

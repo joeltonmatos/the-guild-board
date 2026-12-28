@@ -1,6 +1,6 @@
 # HTTP API guidelines
 
-Use these conventions when designing or reviewing an HTTP operation. The [quest contract](DOMAIN-DESIGN.md#http-contract) owns the implemented v1 routes, payloads, and error codes. The [guild quest design](EPISODE-2-DESIGN.md#http-boundary-and-upgrade) describes the planned v2 scope.
+Use these conventions when designing or reviewing an HTTP operation. The [quest contract](DOMAIN-DESIGN.md#http-contract) owns the implemented v1 routes, payloads, and error codes. The [guild registry and party-roster contract](development/M5-guild-registry-and-party-rosters.md#http-contract-for-this-milestone) owns the implemented v2 registry and roster routes; the [guild quest design](EPISODE-2-DESIGN.md#http-boundary-and-upgrade) describes the planned guild-quest workflow.
 
 - Use versioned resource paths, JSON bodies, and consistent camel-case field names. Document IDs, timestamp format, required and nullable fields, validation limits, and ordering when these affect callers.
 - Use `GET` for reads and `POST` for creating a quest or performing a domain operation such as claiming. Keep state transitions in named operations so the use case can enforce their rules.

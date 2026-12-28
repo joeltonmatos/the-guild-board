@@ -1,0 +1,28 @@
+info:
+  name: Get a missing adventurer
+  type: http
+  seq: 18
+  tags:
+    - validation
+    - negative
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/adventurers/00000000-0000-0000-0000-000000000000"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a stable missing-adventurer problem", () => {
+          expect(res.status).to.equal(404);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(404);
+          expect(res.body.code).to.equal("adventurer_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  The all-zero UUID is a stable missing ID because registration generates random UUIDs.

@@ -1,0 +1,26 @@
+info:
+  name: Set party rank
+  type: http
+  seq: 5
+  tags:
+    - manual
+    - writes
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v2/parties/{{manualPartyId}}/rank"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "rank": "SILVER"
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualPartyId to a registered party UUID and choose BRONZE, SILVER, or GOLD. Expect 200 with the updated party; repeating the same rank is safe. An unknown party returns 404 and an unsupported rank returns 400. This write changes persistent party state.

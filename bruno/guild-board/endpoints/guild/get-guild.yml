@@ -1,0 +1,17 @@
+info:
+  name: Get guild
+  type: http
+  seq: 1
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/guild"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Read the configured guild. Expect 200 with its stable id and display name.

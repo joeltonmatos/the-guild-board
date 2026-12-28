@@ -2,6 +2,15 @@ package org.javaquestline.guildboard;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+import org.javaquestline.guildboard.guild.application.AdventurerClass;
+import org.javaquestline.guildboard.guild.application.GuildService;
+import org.javaquestline.guildboard.guild.domain.Adventurer;
+import org.javaquestline.guildboard.guild.domain.Guild;
+import org.javaquestline.guildboard.party.application.PartyService;
+import org.javaquestline.guildboard.party.application.PartyStore;
+import org.javaquestline.guildboard.party.domain.Party;
+import org.javaquestline.guildboard.party.domain.PartyRank;
 import org.javaquestline.guildboard.quest.application.QuestService;
 import org.javaquestline.guildboard.quest.domain.Quest;
 import org.javaquestline.guildboard.quest.domain.QuestReport;
@@ -14,10 +23,23 @@ class PostgresRestartIT {
   @Test
   @Timeout(60)
   void migrationsAndQuestStateSurviveClosingAndReopeningTheApplication() {
+    Guild guild;
+    Adventurer adventurer;
+    List<AdventurerClass> classes;
+    Party party;
     Quest open;
     Quest claimed;
     QuestReport report;
     try (var app = start()) {
+      var guildService = app.getBean(GuildService.class);
+      guild = guildService.readConfiguredGuild();
+      adventurer = guildService.registerAdventurer("Mira Ashwood", "SCOUT", "A marsh courier.");
+      classes = guildService.listClasses();
+      var partyService = app.getBean(PartyService.class);
+      var partyMember = guildService.registerAdventurer("Tarin Vale", "FIGHTER", null);
+      var formedParty = partyService.create("Lantern Company", adventurer.id());
+      party = partyService.addMember(formedParty.id(), partyMember.id());
+      party = partyService.setRank(party.id(), PartyRank.SILVER);
       var service = app.getBean(QuestService.class);
       open =
           service.post(
@@ -36,6 +58,14 @@ class PostgresRestartIT {
       claimed = service.claim(other.id(), "Lantern Company");
     }
     try (var app = start()) {
+      var guildService = app.getBean(GuildService.class);
+      assertThat(guildService.readConfiguredGuild()).isEqualTo(guild);
+      assertThat(guildService.readAdventurer(adventurer.id())).isEqualTo(adventurer);
+      assertThat(guildService.listClasses()).isEqualTo(classes);
+      var partyService = app.getBean(PartyService.class);
+      assertThat(app.getBean(PartyStore.class).findById(party.id())).contains(party);
+      assertThat(partyService.read(party.id())).isEqualTo(party);
+      assertThat(partyService.setRank(party.id(), PartyRank.SILVER)).isEqualTo(party);
       var service = app.getBean(QuestService.class);
       assertThat(service.read(open.id())).isEqualTo(open);
       assertThat(service.read(claimed.id())).isEqualTo(claimed);

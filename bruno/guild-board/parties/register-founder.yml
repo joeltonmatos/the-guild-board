@@ -1,0 +1,44 @@
+info:
+  name: Register the party founder
+  type: http
+  seq: 1
+  tags:
+    - party
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Mira Ashwood",
+        "characterClass": "SCOUT"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("partyFounderId", "");
+        bru.setVar("partyMemberId", "");
+        bru.setVar("partyId", "");
+        bru.setVar("otherFounderId", "");
+        bru.setVar("otherPartyId", "");
+    - type: tests
+      code: |-
+        test("registers the founder", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.characterClass).to.equal("SCOUT");
+          expect(res.body.id).to.match(/^[0-9a-f-]{36}$/i);
+          bru.setVar("partyFounderId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Starts a clean runtime workflow and registers a fictional founder. Run this request first; the folder creates new records that remain in the database because no delete routes exist.

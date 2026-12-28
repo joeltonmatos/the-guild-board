@@ -18,7 +18,8 @@ The frontier atmosphere, community bonds and uncertain wilderness draw inspirati
 
 ## The continent
 
-**Code:** `vardheim`  
+**Code:** `vardheim`
+
 **Name:** Vardheim
 
 **Seed description:** A northern frontier continent of wooded river valleys, high ridges, snowbound passes, flooded lowlands and storm-lashed shores. Small self-governing settlements exchange goods along fragile roads and waterways; remnants of old infrastructure still connect communities, while unexplored terrain and local disputes create demand for practical guild expeditions.
@@ -59,7 +60,8 @@ The following tables define one continent, five regions and fifteen locations. C
 
 Wind sweeps over slate hills and exposed iron-rich rock. Small quarries and workshops supply metal tools, stone blocks and repair parts to the other regions. Old signal forts once protected the ridge roads; today maintenance belongs to scattered communities and hired guides. Spring rockfalls and disputed quarry access interrupt carriage traffic. Residents mark safe paths with stacks of flat stones, and an unlit beacon can mean a failed repair, neglect or something stranger.
 
-**Local concerns:** damaged bridges, shortages of wagon fittings, unclear rights to abandoned workings, unexpected smoke from empty watch posts.  
+**Local concerns:** damaged bridges, shortages of wagon fittings, unclear rights to abandoned workings, unexpected smoke from empty watch posts.
+
 **Quest hooks:** inspect a fallen ridge bridge; mediate a quarry dispute; recover a missing survey notebook without disturbing unstable tunnels.
 
 | Code | Location | Type | Description | Tags |
@@ -74,7 +76,8 @@ A broad temperate forest shelters villages along clear streams and the main rive
 
 Thornhaven's river crossing, covered market and network of trusted carriers make it an appropriate guild headquarters. The guild's actual seeded name and identity are defined by the guild capability; the geography integration assigns its home here without renaming it.
 
-**Local concerns:** missing messengers, disputed timber boundaries, interrupted medicine deliveries, damaged river crossings.  
+**Local concerns:** missing messengers, disputed timber boundaries, interrupted medicine deliveries, damaged river crossings.
+
 **Quest hooks:** escort a medicine cart; look for a missing courier; investigate altered trail markers.
 
 | Code | Location | Type | Description | Tags |
@@ -87,7 +90,8 @@ Thornhaven's river crossing, covered market and network of trusted carriers make
 
 Steep slopes, snowfields and short growing seasons shape settlement life. Pastoral communities follow sheltered summer valleys and return below the snow line as winter approaches. Salt, cloth and metal arrive from the lowlands; wool, preserved food and guide services travel back. Safe passage depends on weather, knowledge of the slopes and well-maintained shelters. Some distant lights are simply shepherds or reflections; others remain unexplained.
 
-**Local concerns:** snow-damaged shelters, separated herds, travelers overdue at the next station, unsafe trail markers.  
+**Local concerns:** snow-damaged shelters, separated herds, travelers overdue at the next station, unsafe trail markers.
+
 **Quest hooks:** deliver emergency supplies to a valley; guide a survey party to the pass; locate a missing shepherd.
 
 | Code | Location | Type | Description | Tags |
@@ -100,7 +104,8 @@ Steep slopes, snowfields and short growing seasons shape settlement life. Pastor
 
 Flooded meadows, reed beds and slow channels conceal portions of the old road network. Boats and raised paths carry fish, rushes, medicinal plants and messages between communities. Residents understand that waterways shift, and rumors spread when outsiders mistake submerged structures for newly discovered places. Ferry operators depend on reliable poles, depth markers and local records; disagreement over safe access often needs patient verification.
 
-**Local concerns:** collapsed footbridges, missing ferries, unusual bell sounds from old masonry, conflicts over access to reed beds.  
+**Local concerns:** collapsed footbridges, missing ferries, unusual bell sounds from old masonry, conflicts over access to reed beds.
+
 **Quest hooks:** inspect a signal from submerged ruins; find a missing reed boat; restore a damaged route marker. The existing demo, *The Bell Beneath the Marsh*, fits naturally in the Sunken Sanctuary without changing its published API example.
 
 | Code | Location | Type | Description | Tags |
@@ -113,7 +118,8 @@ Flooded meadows, reed beds and slow channels conceal portions of the old road ne
 
 Strong winds, rocky coves and shifting shoals shape life at the continental edge. Fishing villages supply preserved catches and salt. Larger settlements receive inland wool, timber and metalwork in exchange. Seasonal storms can damage moorings, obscure navigation marks or strand shipments in sheltered bays. Sailors trade inconsistent stories about abandoned coastal works; a careful investigator may uncover mundane causes or an unresolved mystery.
 
-**Local concerns:** lost cargo, damaged warning lights, interrupted fishing access, disputes over mooring rights.  
+**Local concerns:** lost cargo, damaged warning lights, interrupted fishing access, disputes over mooring rights.
+
 **Quest hooks:** recover a ship's ledger washed ashore; inspect a failed beacon; escort supplies to a fishing village.
 
 | Code | Location | Type | Description | Tags |

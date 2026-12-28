@@ -1,0 +1,40 @@
+info:
+  name: Reject membership in a second party
+  type: http
+  seq: 7
+  tags:
+    - party
+    - writes
+    - negative
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties/{{otherPartyId}}/members"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "adventurerId": "{{partyMemberId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("otherPartyId") || !bru.getVar("partyMemberId")) throw new Error("Create two parties and add a member to the first");
+    - type: tests
+      code: |-
+        test("rejects an adventurer already assigned elsewhere", () => {
+          expect(res.status).to.equal(409);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(409);
+          expect(res.body.code).to.equal("adventurer_already_in_party");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Attempts to add the member of the first party to the second. The conflict must not alter either party.

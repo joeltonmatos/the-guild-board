@@ -1,0 +1,32 @@
+info:
+  name: Read the registered adventurer
+  type: http
+  seq: 3
+  tags:
+    - guild
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/adventurers/{{guildAdventurerId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildAdventurerId")) throw new Error("Register the adventurer first");
+    - type: tests
+      code: |-
+        test("reads the registered adventurer", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.id).to.equal(bru.getVar("guildAdventurerId"));
+          expect(res.body.guildId).to.equal("00000000-0000-0000-0000-000000000001");
+          expect(res.body.name).to.equal("Mira Ashwood");
+          expect(res.body.characterClass).to.equal("SCOUT");
+          expect(res.body.description).to.equal("A courier who knows the marsh paths.");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after registration to verify the persisted adventurer by its captured ID.
