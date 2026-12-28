@@ -16,7 +16,10 @@
 | **D07 · One guild and registered party identity** | A stable ID supports exclusive membership and a party's history even when names coincide. One guild keeps issuer modeling small. | The guild is seeded. Parties own roster and rank. Claims and party stats refer to IDs. |
 | **D08 · Version the registered-party workflow** | Requiring a party ID and completing a quest through resolution change accepted Phase 1 behavior. | v1 serves legacy quests and v2 serves guild quests. Both share one application and database. A migration preserves original records and never infers identity from names. |
 | **D09 · Count gold from successful attempts** | The advertised prize can describe items as well as gold. A numeric offer gives the app a reliable basis for earnings. | Capture the gold offer on a v2 claim. Resolve a success once and sum successful attempts for earnings. A treasury and other income are outside the episode. |
+| **D10 · Separate geographical catalog and stable identifiers** | A location has one parent region, a region has one continent; a settlement is a location type. This avoids redundant geographical fields and lets the catalog be delivered independently. | Guild and quest refer to stable location IDs; the original v1 region label is preserved. Seed the curated catalog with forward migrations. |
+| **D11 · Reusable templates are not quests** | A reusable suggestion must not acquire claim state or change historical postings. | The template capability exposes a snapshot; quest posting copies the values and keeps optional provenance. Archiving prevents new publication only. |
+| **D12 · Cancellation is terminal for guild quests** | Deleting a posting would discard history and permit accidental reuse. | Retain a cancelled posting and attempts. Use the same transaction coordination as claim and reject changes to closed or claimed quests. |
 
-See the [Episode 2 design](EPISODE-2-DESIGN.md) for the rules and scope.
+See the [Episode 2 design](EPISODE-2-DESIGN.md), [geography design](GEOGRAPHY-DESIGN.md), and [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) for the rules and scope.
 
 See [technology](TECHNOLOGY.md) for tooling and [roadmap](ROADMAP.md) for milestone scope.

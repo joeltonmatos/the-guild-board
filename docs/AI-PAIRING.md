@@ -4,7 +4,7 @@ Use [AGENTS.md](../AGENTS.md) as the shared project workflow for people and assi
 
 ## A working session
 
-1. Read [RESUME](RESUME.md) and select one ready [story](BACKLOG.md). Inspect the branch and the implementation before relying on a handoff note. Reproduce the example that the story changes.
+1. Read [RESUME](RESUME.md) and select one ready [story](BACKLOG.md) using its dependencies, not the numerical milestone order. Agree on ownership with the POD when another contributor is active. Inspect the branch and the implementation before relying on a handoff note. Reproduce the example that the story changes.
 2. Agree on one small, demonstrable slice. Ask the AI pair for a test case, design review, or debugging hypothesis as needed. Link the story and example so the assistant can work from the local contract.
 3. Use a failing behavior test where it clarifies a rule. Implement the smallest complete change, then review the diff for error behavior, scope and domain boundaries. Keep framework DTOs and validation at the HTTP edge. Keep each capability’s rules and adapters in its own packages as needed, use plain Java for domain rules, and use constructor injection for wiring. Place genuinely shared responsibilities only in an explicitly owned shared location.
 4. From `app/`, run `./mvnw --batch-mode --no-transfer-progress clean verify`. Record any blocked or skipped checks. Update setup instructions when a setup, startup or verification change affects the next contributor.
@@ -14,7 +14,7 @@ Use only fictional examples and omit private workplace data, secrets and real pa
 
 ## Development plans
 
-Write one owning plan under `docs/development/` at milestone kickoff. Use the [starter plan](development/M0-local-starter.md) as the local example. Record:
+Write one owning plan under `docs/development/` at milestone kickoff. Concurrent capabilities may have separate active plans. Coordinate shared interfaces and migration numbering before integration; inspect the current target branch rather than assuming pending work is merged. Use the [starter plan](development/M0-local-starter.md) as the local example. Record:
 
 - Current commit and inspected files, prerequisites, scope and exclusions.
 - Selected backlog IDs, retained or revised design choices, ordered implementation tasks, and concrete contract or configuration examples.

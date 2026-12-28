@@ -27,3 +27,5 @@
 ## Episode 2 handoff
 
 **Status:** M5 completed locally. [M5 guild registry and party rosters](development/M5-guild-registry-and-party-rosters.md) records GB-201 through GB-204 and their verification. Guild quest posting and qualified claims remain planned for M6; start that milestone only when it is in scope. Destination CI and the other pending checks above remain separate from local verification.
+
+Independent planned work is available in [geography](GEOGRAPHY-DESIGN.md) (GB-211 onward) and [quest catalog enhancements](QUEST-ENHANCEMENTS-DESIGN.md) (GB-217 onward). The [roadmap](ROADMAP.md) records milestone status and the [backlog](BACKLOG.md) defines prerequisites. Coordinate overlapping contracts and database migrations before starting a story. The [world reference](WORLD-REFERENCE.md) supplies the curated geography data. No implementation or verification results for these new capabilities are recorded yet; Phase 1 and M5 evidence and pending checks above remain applicable.

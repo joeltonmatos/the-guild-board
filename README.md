@@ -13,7 +13,7 @@ Explore the [business flow and lifecycle](docs/OVERVIEW.md#how-the-quest-board-w
 ## Start here
 
 - **Join the POD.** Follow [your first contribution](CONTRIBUTING.md): set up the environment, try the demo, choose a small backlog slice with the POD, and open a pull request.
-- **Build a story.** Read its acceptance examples in the [backlog](docs/BACKLOG.md), the [domain and HTTP contract](docs/DOMAIN-DESIGN.md), and the active development plan. The [roadmap](docs/ROADMAP.md) shows the order.
+- **Build a story.** Read its acceptance examples in the [backlog](docs/BACKLOG.md), the [domain and HTTP contract](docs/DOMAIN-DESIGN.md), and the active development plan. The [roadmap](docs/ROADMAP.md) groups delivery objectives; select a ready story using its dependencies.
 - **Work with an AI pair.** Start with [AGENTS.md](AGENTS.md). The [AI pairing guide](docs/AI-PAIRING.md) defines a local workflow and the assistant entry points.
 
 ## Project guidelines
@@ -26,6 +26,9 @@ Explore the [business flow and lifecycle](docs/OVERVIEW.md#how-the-quest-board-w
 | [Java and Spring guidelines](docs/JAVA-GUIDELINES.md) | Java design, wiring, and verification |
 | [HTTP API guidelines](docs/API-GUIDELINES.md) | HTTP conventions and compatibility |
 | [Quest domain and HTTP contract](docs/DOMAIN-DESIGN.md) | Quest behavior, routes, payloads, and examples |
+| [Guild quest design](docs/EPISODE-2-DESIGN.md) | Registered parties, qualified claims and outcomes |
+| [Geography design](docs/GEOGRAPHY-DESIGN.md) and [world reference](docs/WORLD-REFERENCE.md) | Catalog relationships, original lore and curated data |
+| [Quest enhancements](docs/QUEST-ENHANCEMENTS-DESIGN.md) | Template catalog, publishing, guild quest editing and cancellation |
 
 ## The first demo
 
