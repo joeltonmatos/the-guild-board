@@ -10,6 +10,7 @@ Set the variables below in your local Bruno environment or replace the placehold
 
 | Variable | Used for |
 | --- | --- |
+| `manualContinentId`, `manualRegionId`, `manualLocationId` | Geography detail, patch, and parent IDs for creation |
 | `manualQuestId` | Quest detail, claim, release and reports |
 | `manualAttemptId` | Release and reports for the selected attempt |
 | `manualPartyName` | Party claims list and claim request body |
@@ -31,7 +32,7 @@ Start the application from `app/` using `./mvnw spring-boot:run` with JDK 25. Fr
 npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke --env local --bail
 
 # All scenario folders, including writes against the local test database
-npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke quests validation availability guild parties --env local --bail
+npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run smoke quests validation availability guild parties geography --env local --bail
 ```
 
 The CLI installation is optional tooling for collection execution; it is not an application dependency. In Bruno desktop, select an environment and run the chosen test folder in sequence. Send requests in Endpoints individually. For another local port, override `baseUrl`, for example `--env-var baseUrl=http://127.0.0.1:18082`.
@@ -64,10 +65,24 @@ The quest workflow leaves one claimed quest. The availability workflow creates f
 | DELETE /api/v2/parties/{id}/members/{adventurerId} | `endpoints/parties/remove-party-member.yml` | `parties/remove-member.yml`, repeated removal and final-member conflict |
 | PUT /api/v2/parties/{id}/rank | `endpoints/parties/put-party-rank.yml` | `parties/set-party-rank.yml`, `parties/repeat-party-rank.yml` |
 
-All 19 current operations (health, nine v1 quest routes, and nine v2 guild-registry and party routes) are represented. This collection complements the Java suite: it does not attempt to reproduce every length boundary, five-member boundary, or concurrency test. No invented authentication, whole-resource deletion, pagination or deployment endpoints are included. Response expectations are inline in request docs/tests rather than simulated saved server responses.
+| GET /api/v2/continents | `endpoints/geography/list-continents.yml` | PostgreSQL HTTP tests |
+| GET /api/v2/continents/{id} | `endpoints/geography/get-continent.yml` | PostgreSQL HTTP tests |
+| POST /api/v2/continents | `endpoints/geography/post-continent.yml` | PostgreSQL HTTP tests |
+| PATCH /api/v2/continents/{id} | `endpoints/geography/patch-continent.yml` | PostgreSQL HTTP tests |
+| GET /api/v2/regions | `endpoints/geography/list-regions.yml` | PostgreSQL HTTP tests |
+| GET /api/v2/regions/{id} | `endpoints/geography/get-region.yml` | Guild home chain |
+| POST /api/v2/regions | `endpoints/geography/post-region.yml` | PostgreSQL HTTP tests |
+| PATCH /api/v2/regions/{id} | `endpoints/geography/patch-region.yml` | PostgreSQL HTTP tests |
+| GET /api/v2/locations | `endpoints/geography/list-locations.yml` | PostgreSQL HTTP tests |
+| GET /api/v2/locations/{id} | `endpoints/geography/get-location.yml` | Guild home chain |
+| POST /api/v2/locations | `endpoints/geography/post-location.yml` | PostgreSQL HTTP tests |
+| PATCH /api/v2/locations/{id} | `endpoints/geography/patch-location.yml` | PostgreSQL HTTP tests |
+
+All 31 current operations are represented. The read-only `geography/` folder follows the guild home to Thornhaven and The Whispering Reach, and checks the missing-location problem. Standalone creates and edits change the selected database. This collection complements the Java suite: it does not attempt to reproduce every length boundary, five-member boundary, or concurrency test. No invented authentication, whole-resource deletion, pagination or deployment endpoints are included. Response expectations are inline in request docs/tests rather than simulated saved server responses.
 
 ## Source and validation evidence
 
+- Geography contract: [Geography development plan](../../docs/development/M8-geography-and-location-catalog.md#catalog-http-contract).
 - Accepted Phase 1 contract: [DOMAIN-DESIGN.md](../../docs/DOMAIN-DESIGN.md).
 - Phase 1 contract SHA-256: `77f6164aeed4e5a2639336cce3b86e691392fd31dec96e741122bed67cba930a`.
 - Guild registry contract: [guild registry and party-roster contract](../../docs/development/M5-guild-registry-and-party-rosters.md#http-contract-for-this-milestone).
@@ -82,6 +97,7 @@ All 19 current operations (health, nine v1 quest routes, and nine v2 guild-regis
 - Ran all four new standalone guild requests with manual inputs; they returned **200, 200, 201 and 200**. The GET-by-ID request used a registered adventurer UUID.
 - Ran the three standalone party requests with manual IDs; they returned **201, 200 and 204** for creation, member addition, and member removal.
 - Ran the two standalone party read and rank requests with manual IDs; both returned **200**. A follow-up read confirmed the `SILVER` rank persisted.
+- Geography verification on 2026-12-28 with Bruno CLI 4.4.0 against the packaged app and disposable PostgreSQL 18.7: `bru run smoke geography --env local --env-var baseUrl=http://127.0.0.1:18086 --bail` passed 8 requests and 10 tests. `bru run endpoints/geography` with the same environment and the three manual geography IDs returned the expected 200 and 201 statuses for all 12 standalone operations.
 - Remote environments were not called. Desktop import remains unverified. CLI packages and execution reports were kept outside the repository. Use `reports/` for optional local reports; it is ignored.
 
 When endpoints change, follow the [collection maintenance policy](../../docs/API-COLLECTIONS.md), inspect the full collection and update this coverage record and tests together.

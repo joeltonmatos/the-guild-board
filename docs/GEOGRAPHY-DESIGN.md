@@ -36,7 +36,7 @@ CITY, TOWN and VILLAGE are valid guild settlements. Treat location type as immut
 
 ## HTTP surface
 
-Use the [API guidelines](API-GUIDELINES.md), plain Java domain rules, and separate HTTP DTOs. Creation returns 201 with Location; reads and partial edits return 200. An unknown ID or parent returns 404; malformed IDs, invalid classification, invalid fields or an empty patch return 400; duplicate codes return 409. Document exact problem codes in the implementation plan.
+Use the [API guidelines](API-GUIDELINES.md), plain Java domain rules, and separate HTTP DTOs. Creation returns 201 with Location; reads and partial edits return 200. An unknown ID or parent returns 404; malformed IDs, invalid classification, invalid fields or an empty patch return 400; duplicate codes return 409. The [catalog HTTP contract](development/M8-geography-and-location-catalog.md#catalog-http-contract) specifies field and filter validation and problem codes.
 
 | Resource | Create | List | Detail and descriptive edit |
 | --- | --- | --- | --- |

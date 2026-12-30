@@ -1,0 +1,17 @@
+info:
+  name: Get region
+  type: http
+  seq: 6
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/regions/{{manualRegionId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualRegionId. Expect 200 with the catalog record or 404 for an unknown ID.

@@ -14,4 +14,4 @@ settings:
   timeout: 10000
   followRedirects: false
 docs: |-
-  Read the configured guild. Expect 200 with its stable id and display name.
+  Read the configured guild. Expect 200 with its stable id, display name, and home location ID.

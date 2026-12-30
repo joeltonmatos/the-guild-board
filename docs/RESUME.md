@@ -14,11 +14,11 @@
 
 **Local verification (2026-12-23, GB-203):** `./mvnw --batch-mode --no-transfer-progress -Ppostgres-it clean verify` passed with 31 fast tests and 45 PostgreSQL integration tests. Migration V10, fresh schema and V9 upgrade, atomic party/founder creation, restart persistence, unique membership and final-slot races passed. Bruno CLI 4.4.0 passed 66 scenario requests and 90 checks; the three standalone party requests returned 201, 200 and 204. The tests use the disposable `guild_board_it` database.
 
-**Local verification (2026-12-23, GB-204):** `./mvnw --batch-mode --no-transfer-progress -Ppostgres-it clean verify` passed with 34 fast tests and 48 PostgreSQL integration tests. Ordered party reads, invalid-rank non-mutation, same-rank idempotency, and rank persistence after application restart passed. Bruno CLI 4.4.0 passed 70 scenario requests and 94 checks; standalone party reads and rank replacement returned `200`, and a follow-up read confirmed `SILVER`. Destination CI remains pending.
+**Local verification (2026-12-23, GB-204):** `./mvnw --batch-mode --no-transfer-progress -Ppostgres-it clean verify` passed with 34 fast tests and 48 PostgreSQL integration tests. Ordered party reads, invalid-rank non-mutation, same-rank idempotency, and rank persistence after application restart passed. Bruno CLI 4.4.0 passed 70 scenario requests and 94 checks; standalone party reads and rank replacement returned `200`, and a follow-up read confirmed `SILVER`.
 
 **M5-only scope check (2026-12-23):** After removing the out-of-scope guild-quest implementation, `./mvnw --batch-mode --no-transfer-progress clean verify` passed with 34 tests and formatting. PostgreSQL and Bruno were not rerun for this cleanup; the previous M5 acceptance results remain the recorded evidence.
 
-**Pending checks:** Destination CI, independent clean-checkout onboarding and demo, IDE/JDK alignment, fresh assistant-host discovery and comprehensive dependency scanning.
+**Pending checks:** Independent clean-checkout onboarding and demo, IDE/JDK alignment, fresh assistant-host discovery and comprehensive dependency scanning.
 
 **Delivery handoff:** The first quest-board delivery is complete through availability and editing. Run the availability workflow with the POD and record destination PR checks. Use the [business overview](OVERVIEW.md#how-the-quest-board-works) for the current quest flow.
 
@@ -26,6 +26,8 @@
 
 ## Episode 2 handoff
 
-**Status:** M5 completed locally. [M5 guild registry and party rosters](development/M5-guild-registry-and-party-rosters.md) records GB-201 through GB-204 and their verification. Guild quest posting and qualified claims remain planned for M6; start that milestone only when it is in scope. Destination CI and the other pending checks above remain separate from local verification.
+M5 is merged into `main` at `13e8fbd`. The `verify` and `postgres` GitHub Actions jobs both passed for the merge commit. The [M5 plan](development/M5-guild-registry-and-party-rosters.md) records local acceptance for GB-201–204. [GitHub Actions run](https://github.com/joeltonmatos/the-guild-board/actions/runs/52297244318)
 
-Independent planned work is available in [geography](GEOGRAPHY-DESIGN.md) (GB-211 onward) and [quest catalog enhancements](QUEST-ENHANCEMENTS-DESIGN.md) (GB-217 onward). The [roadmap](ROADMAP.md) records milestone status and the [backlog](BACKLOG.md) defines prerequisites. Coordinate overlapping contracts and database migrations before starting a story. The [world reference](WORLD-REFERENCE.md) supplies the curated geography data. No implementation or verification results for these new capabilities are recorded yet; Phase 1 and M5 evidence and pending checks above remain applicable.
+GB-211–215 are implemented on the geography branch. The catalog, Vardheim seed, and Thornhaven guild home passed 34 fast tests and 51 PostgreSQL integration tests against a disposable PostgreSQL 18.7 instance. Bruno CLI 4.4.0 passed the smoke and geography scenarios with 8 requests and 10 tests. The five new Flyway migrations use UTC timestamps. Recheck their order against the merge target and shared DEV before merging. CI for this change remains pending. [M8 development plan](development/M8-geography-and-location-catalog.md)
+
+GB-216 remains open until GB-205 provides v2 quest posting and browsing. The [backlog](BACKLOG.md) tracks that dependency and the prerequisites for [quest catalog enhancements](QUEST-ENHANCEMENTS-DESIGN.md).

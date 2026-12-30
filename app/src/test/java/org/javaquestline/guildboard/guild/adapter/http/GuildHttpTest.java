@@ -44,7 +44,7 @@ class GuildHttpTest {
     assertThat(body(response))
         .isEqualTo(
             json.readTree(
-                "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"name\":\"The Guild Board\"}"));
+                "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"name\":\"The Guild Board\",\"locationId\":\"6d552ab9-4b6a-50d3-99fc-851fce55150d\"}"));
   }
 
   @Test

@@ -1,0 +1,30 @@
+info:
+  name: Read the home location
+  type: http
+  seq: 2
+  tags:
+    - geography
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/locations/{{catalogHomeId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("catalogHomeId")) throw new Error("Run Read the guild home first");
+    - type: tests
+      code: |-
+        test("resolves Thornhaven as a city", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.code).to.equal("thornhaven");
+          expect(res.body.type).to.equal("CITY");
+          bru.setVar("catalogRegionId", res.body.regionId);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Resolve the guild home to Thornhaven.

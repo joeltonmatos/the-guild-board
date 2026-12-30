@@ -2,7 +2,7 @@
 
 The first hands-on project in **Java Questline**. Build a Spring Boot REST API where tabletop RPG session facilitators post quests and adventuring parties browse and claim them. A party is a group of players. No tabletop RPG experience is needed.
 
-**Status:** The v1 API supports posting, filtering, reading and claiming quests. Parties can hold up to three active claims, release them and report ended attempts. Quests support deadlines, descriptive prizes and partial edits while no attempt is active. Claims are atomic, and quest data persists in PostgreSQL across restarts. The v2 API exposes the configured guild and its 16 adventurer classes, supports adventurer registration and lookup, and lets adventurers form and manage parties. Guild quest posting and claims are planned. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
+**Status:** The v1 API supports posting, filtering, reading and claiming quests. Parties can hold up to three active claims, release them and report ended attempts. Quests support deadlines, descriptive prizes and partial edits while no attempt is active. Claims are atomic, and quest data persists in PostgreSQL across restarts. The v2 API exposes the configured guild and its 16 adventurer classes, supports adventurer registration and lookup, and lets adventurers form and manage parties. The v2 geography catalog supports continents, regions, and locations. The guild has a home in Thornhaven. Guild quest posting and claims are planned. Use [RESUME](docs/RESUME.md) to find the current objective and verification evidence.
 
 ## What we built
 
@@ -73,7 +73,7 @@ java -version
 ./mvnw --batch-mode --no-transfer-progress spring-boot:run
 ```
 
-Both Java version checks should report Java 25. The wrapper downloads Maven; a separate Maven installation is unnecessary. Startup applies Flyway migrations and Hibernate validates the schema. An unreachable or incorrectly configured database prevents startup; the running app does not fall back to in-memory storage.
+Both Java version checks should report Java 25. The wrapper downloads Maven; a separate Maven installation is unnecessary. Startup applies Flyway migrations and Hibernate validates the schema. A fresh database receives Vardheim, five regions, and fifteen locations automatically. Browse them at `/api/v2/continents`, `/api/v2/regions`, and `/api/v2/locations`. The [world reference](docs/WORLD-REFERENCE.md) describes the initial catalog. An unreachable or incorrectly configured database prevents startup; the running app does not fall back to in-memory storage.
 
 From a second terminal, run `curl --fail --silent --show-error http://127.0.0.1:8080/actuator/health` and expect `{"status":"UP"}`. If port 8080 is taken, set `SERVER_PORT` when launching and update the health and demo URLs.
 

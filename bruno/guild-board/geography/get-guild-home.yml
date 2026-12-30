@@ -1,0 +1,30 @@
+info:
+  name: Read the guild home
+  type: http
+  seq: 1
+  tags:
+    - geography
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/guild"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("catalogHomeId", "");
+        bru.setVar("catalogRegionId", "");
+    - type: tests
+      code: |-
+        test("returns the configured guild home", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.locationId).to.equal("6d552ab9-4b6a-50d3-99fc-851fce55150d");
+          bru.setVar("catalogHomeId", res.body.locationId);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Read the configured guild and capture its home ID.

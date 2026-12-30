@@ -1,0 +1,17 @@
+info:
+  name: Get continent
+  type: http
+  seq: 2
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/continents/{{manualContinentId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualContinentId. Expect 200 with the catalog record or 404 for an unknown ID.

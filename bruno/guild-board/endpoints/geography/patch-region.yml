@@ -1,0 +1,26 @@
+info:
+  name: Edit region
+  type: http
+  seq: 8
+  tags:
+    - manual
+    - writes
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v2/regions/{{manualRegionId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "An updated description."
+      }
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualRegionId and edit the supplied fields. Expect 200. This changes the selected record.

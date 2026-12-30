@@ -1,0 +1,25 @@
+info:
+  name: Reject a missing location
+  type: http
+  seq: 4
+  tags:
+    - geography
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/locations/00000000-0000-0000-0000-000000000000"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the missing location problem", () => {
+          expect(res.status).to.equal(404);
+          expect(res.body.code).to.equal("location_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  An unknown location returns a Problem Details response.
