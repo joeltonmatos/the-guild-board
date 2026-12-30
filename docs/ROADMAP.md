@@ -14,7 +14,7 @@ Phase 1 is implemented through quest availability and editing. The application c
 
 ## Episode 2 · Guild quest management
 
-**M5 is merged and verified on `main`.** Other contributors are handling M6 and M7. The [guild quest design](EPISODE-2-DESIGN.md), [geography design](GEOGRAPHY-DESIGN.md), and [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) describe their respective scopes.
+**M5 is merged and verified on `main`.** GB-211–215 from M8 are also merged. Other contributors are handling M6 and M7. The [guild quest design](EPISODE-2-DESIGN.md), [geography design](GEOGRAPHY-DESIGN.md), and [quest enhancement design](QUEST-ENHANCEMENTS-DESIGN.md) describe their respective scopes.
 
 | Milestone | Stories | Starting point | Completion | Status |
 | --- | --- | --- | --- | --- |

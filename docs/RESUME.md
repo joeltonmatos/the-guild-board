@@ -28,9 +28,9 @@
 
 M5 is merged into `main` at `13e8fbd`. The `verify` and `postgres` GitHub Actions jobs both passed for the merge commit. The [M5 plan](development/M5-guild-registry-and-party-rosters.md) records local acceptance for GB-201–204. [GitHub Actions run](https://github.com/joeltonmatos/the-guild-board/actions/runs/52297244318)
 
-GB-211–215 are implemented on the geography branch. The catalog, Vardheim seed, and Thornhaven guild home passed 34 fast tests and 51 PostgreSQL integration tests against a disposable PostgreSQL 18.7 instance. Bruno CLI 4.4.0 passed the smoke and geography scenarios with 8 requests and 10 tests. The five new Flyway migrations use UTC timestamps. Recheck their order against the merge target and shared DEV before merging. CI for this change remains pending. [M8 development plan](development/M8-geography-and-location-catalog.md)
+GB-211–215 are merged into `main` at `5c68cc1`. The catalog, Vardheim seed, and Thornhaven guild home passed 34 fast tests and 51 PostgreSQL integration tests against a disposable PostgreSQL 18.7 instance. Bruno CLI 4.4.0 passed the smoke and geography scenarios with 8 requests and 10 tests. The five geography migrations use UTC timestamps. [M8 development plan](development/M8-geography-and-location-catalog.md) · [GitHub Actions run](https://github.com/joeltonmatos/the-guild-board/actions/runs/52809550529)
 
-GB-216 remains open until GB-205 provides v2 quest posting and browsing.
+GB-216 remains open until GB-205 provides v2 quest posting and browsing. [Backlog](BACKLOG.md#geography-and-location-catalog)
 
 GB-217–219 are implemented on the quest catalog branch. The v2 template API supports create, browse, read, edit, and archive. The approved whole-gold range is 0–2,147,483,647. Local verification passed 34 fast tests and 54 PostgreSQL integration tests on PostgreSQL 18.7. Bruno CLI 4.4.0 passed the smoke and template scenarios with 11 requests and 13 tests, plus all five standalone template operations. Branch CI remains pending. [M9 development plan](development/M9-quest-catalog-and-lifecycle-enhancements.md)
 
