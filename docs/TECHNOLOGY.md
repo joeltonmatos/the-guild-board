@@ -142,4 +142,10 @@ Spring Data JPA supplies Hibernate and transaction integration. The storage adap
 
 Flyway owns versioned SQL migrations in `app/src/main/resources/db/migration/`. Hibernate uses `ddl-auto=validate` and `open-in-view=false`. Never use automatic schema updates to replace a migration. Keep Boot-managed Hibernate, Flyway and driver versions aligned; record resolved versions and verification in the owning plan. See [Spring Boot database initialization](https://docs.spring.io/spring-boot/4.1/how-to/data-initialization.html).
 
+### Proposed migration naming for parallel development
+
+Keep V1–V10 as shipped. For new scripts, use `V<YYYYMMDDHHmmss>__<snake_case_description>.sql` with a UTC timestamp to the second, for example `V20261228163000__create_continents.sql`. Each script needs a unique version. Keep dependent scripts in execution order. Flyway orders versions numerically, so the timestamp reduces duplicate versions while the merge order still matters. [Flyway versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
+
+Before merging, compare each new version with the latest on `main` and the schema history of shared DEV if it is ahead. Rebase against `main` and give pending branch-only scripts later timestamps where needed, preserving their dependency order. Give scripts fresh timestamps only while their prior versions are confined to disposable databases. If a version is already applied in shared DEV, reconcile that history before merging and use forward migrations for corrections. Verify both a clean migration and an upgrade from the previous `main` schema. Keep Flyway's default `outOfOrder=false` so both paths follow the same version order. [Flyway out-of-order setting](https://documentation.red-gate.com/flyway/reference/configuration/flyway-namespace/flyway-out-of-order-setting)
+
 Use the [README](../README.md#verification-and-database-lifecycle) for daily startup, isolated integration tests and volume lifecycle. Use the [Java guidelines](JAVA-GUIDELINES.md#jpa-and-transactions) for mapping and transaction rules.

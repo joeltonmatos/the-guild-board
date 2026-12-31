@@ -5,6 +5,7 @@ info:
   tags:
     - party
     - writes
+
 http:
   method: POST
   url: "{{baseUrl}}/api/v2/adventurers"
@@ -20,6 +21,7 @@ http:
         "name": "Mira Ashwood",
         "characterClass": "SCOUT"
       }
+
 runtime:
   scripts:
     - type: before-request
@@ -37,8 +39,12 @@ runtime:
           expect(res.body.id).to.match(/^[0-9a-f-]{36}$/i);
           bru.setVar("partyFounderId", res.body.id);
         });
+
 settings:
+  encodeUrl: true
   timeout: 10000
   followRedirects: false
-docs: |-
-  Starts a clean runtime workflow and registers a fictional founder. Run this request first; the folder creates new records that remain in the database because no delete routes exist.
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Starts a clean runtime workflow and registers a fictional founder. Run this request first; the folder creates new records that remain in the database because no delete routes exist.

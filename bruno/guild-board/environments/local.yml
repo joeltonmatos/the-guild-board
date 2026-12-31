@@ -2,5 +2,10 @@ name: local
 variables:
   - name: baseUrl
     value: http://127.0.0.1:8080
+    description: ""
   - name: timedDeadline
     value: "10"
+    description: ""
+  - name: manualFounderAdventurerId
+    value: manualFounderAdventurerId
+    description: ""

@@ -1,0 +1,29 @@
+info:
+  name: Read the home region
+  type: http
+  seq: 3
+  tags:
+    - geography
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/regions/{{catalogRegionId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("catalogRegionId")) throw new Error("Run Read the home location first");
+    - type: tests
+      code: |-
+        test("resolves The Whispering Reach in Vardheim", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.code).to.equal("whispering-reach");
+          expect(res.body.continentId).to.equal("5490d928-6d09-5fc3-8707-6809c20c4d03");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Resolve the parent region and verify its continent.
