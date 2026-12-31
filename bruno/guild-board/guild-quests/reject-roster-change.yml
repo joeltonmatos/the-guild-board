@@ -1,0 +1,38 @@
+info:
+  name: Reject roster change during claim
+  type: http
+  seq: 11
+  tags:
+    - guild-quests
+    - negative
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties/{{guildQuestPartyId}}/members"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "adventurerId": "{{guildQuestLateMemberId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestAttemptId") || !bru.getVar("guildQuestLateMemberId")) throw new Error("Claim the quest and register the late member first");
+    - type: tests
+      code: |-
+        test("keeps the roster locked while any guild attempt is active", () => {
+          expect(res.status).to.equal(409);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.code).to.equal("party_roster_locked");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Confirms a claimed party cannot add a member until its active attempt is released.

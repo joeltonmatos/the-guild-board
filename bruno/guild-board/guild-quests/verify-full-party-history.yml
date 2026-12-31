@@ -1,0 +1,29 @@
+info:
+  name: Verify complete party quest history
+  type: http
+  seq: 17
+  tags:
+    - guild-quests
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/parties/{{guildQuestPartyId}}/quest-attempts"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns released and re-claimed attempts oldest first", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body).to.have.length(2);
+          expect(res.body[0].id).to.equal(bru.getVar("guildQuestAttemptId"));
+          expect(res.body[0].status).to.equal("RELEASED");
+          expect(res.body[1].id).to.equal(bru.getVar("guildQuestReclaimAttemptId"));
+          expect(res.body[1].status).to.equal("ACTIVE");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Final workflow assertion: the prior attempt remains released and the new attempt remains active.

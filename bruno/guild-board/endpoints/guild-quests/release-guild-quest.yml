@@ -1,0 +1,30 @@
+info:
+  name: Release a guild quest
+  type: http
+  seq: 5
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests/{{manualGuildQuestId}}/attempts/{{manualGuildQuestAttemptId}}/release"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+settings:
+  timeout: 10000
+  followRedirects: false
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!(bru.getVar("manualGuildQuestId") || bru.getEnvVar("manualGuildQuestId")) || !bru.getVar("manualGuildQuestAttemptId")) throw new Error("Set manualGuildQuestId and claim the quest first");
+    - type: tests
+      code: |-
+        test("releases the active guild quest attempt", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.id).to.equal(bru.getVar("manualGuildQuestId") || bru.getEnvVar("manualGuildQuestId"));
+          expect(res.body.status).to.equal("OPEN");
+        });
+docs: |-
+  Run after a successful manual claim in this Bruno session. Release preserves the attempt history and frees the party slot.

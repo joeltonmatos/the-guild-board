@@ -1,0 +1,29 @@
+info:
+  name: List guild quests
+  type: http
+  seq: 5
+  tags:
+    - smoke
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lists only available guild quests", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body).to.be.an("array");
+          res.body.forEach(quest => {
+            expect(quest.issuerGuildId).to.equal("00000000-0000-0000-0000-000000000001");
+            expect(quest.status).to.equal("OPEN");
+          });
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Read the available guild-quest board. Does not assume the board is empty and makes no changes.

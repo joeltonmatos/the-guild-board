@@ -1,0 +1,27 @@
+info:
+  name: Reject repeated guild quest release
+  type: http
+  seq: 14
+  tags:
+    - guild-quests
+    - negative
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests/{{guildQuestId}}/attempts/{{guildQuestAttemptId}}/release"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("does not release an ended attempt twice", () => {
+          expect(res.status).to.equal(409);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.code).to.equal("quest_attempt_ended");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after releasing the first attempt. Its history stays intact and later attempts are unaffected.

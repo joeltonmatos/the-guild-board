@@ -1,0 +1,28 @@
+info:
+  name: Get a missing guild quest
+  type: http
+  seq: 20
+  tags:
+    - validation
+    - negative
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/quests/00000000-0000-0000-0000-000000000000"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a stable missing-quest problem", () => {
+          expect(res.status).to.equal(404);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.status).to.equal(404);
+          expect(res.body.code).to.equal("quest_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  The all-zero UUID is stable because quests receive random UUIDs.

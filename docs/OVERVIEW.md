@@ -7,14 +7,14 @@ RPG session facilitators need to know what is available and which party has take
 | Role | Goal |
 | --- | --- |
 | Session facilitator | Post a title and summary so a party can find a quest. |
-| Adventuring party | Browse open quests and claim one under its party name. |
+| Adventuring party | Browse open quests and claim one under its identity. |
 | POD participant | Pick up a story, build or test it locally, and leave a runnable demo and handoff. |
 
-Facilitator and party are roles in the exercise. The API accepts a party name during a claim. A party name does not represent an authenticated identity.
+Facilitator and party are roles in the exercise. The legacy v1 API accepts a party name during a claim; a name is only a display label and does not represent an authenticated identity. Guild-quest claims in v2 use the stable ID of a registered party, but the ID is not an authentication credential.
 
 ## How the quest board works
 
-A facilitator posts a quest for parties to discover. The board shows quests with no active claim whose deadline has not passed. A party name is a display label, and matching uses the exact name after trimming.
+A facilitator posts a quest for parties to discover. The board shows quests with no active claim whose deadline has not passed. In v1 a party name is a display label, and matching uses the exact name after trimming. Guild quests in v2 refer to the registered party ID instead.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
     Ended -->|"Quest may be claimed again if still available"| Board
 ```
 
-Each claim creates a distinct attempt. A quest can have one active attempt at a time, and a party can have up to three across the board. An ended attempt keeps its identity so a participant can report `SUCCESS`, `PARTIAL_SUCCESS`, or `FAILURE` even after another party claims the quest. A prize is a description on the quest.
+Each claim creates a distinct attempt. A quest can have one active attempt at a time, and a party can have up to three across the board. An ended v1 attempt keeps its identity so a participant can report `SUCCESS`, `PARTIAL_SUCCESS`, or `FAILURE` even after another party claims the quest. A guild-quest attempt snapshots party ID, party name and promised gold; release retains it in party history. A prize is a description on the quest.
 
 A deadline controls whether a quest is available for a new claim. It does not end an active attempt. A facilitator can edit a quest while it has no active attempt, including extending or clearing an expired deadline.
 
@@ -42,15 +42,15 @@ flowchart TD
     Claimed -->|"Release after deadline"| Expired
 ```
 
-`OPEN` and `CLAIMED` are the API statuses. The deadline-reached box explains availability; an unclaimed expired quest still has status `OPEN` in its detail. Recording a report does not change the quest’s current claim or make it unavailable. See the [quest rules and HTTP contract](DOMAIN-DESIGN.md) for field limits, errors and examples.
+`OPEN` and `CLAIMED` are the quest API statuses. The deadline-reached box explains availability; an unclaimed expired quest still has status `OPEN` in its detail. Recording a v1 report does not change the quest’s current claim or make it unavailable. Guild-quest attempts do not have outcome reports or automatic earnings. See the [quest rules and HTTP contract](DOMAIN-DESIGN.md) and [guild quest contract](development/M6-qualified-quest-claims.md) for field limits, rules, errors and examples.
 
 ## First release
 
-The first delivery is a loopback-only Spring Boot API with PostgreSQL storage. It has a project-local build, documented setup, deterministic tests and a quest board demo. A new database starts empty; quests survive restarts while its data volume is retained. The [domain guide](DOMAIN-DESIGN.md) defines the accepted behavior.
+The service is a loopback-only Spring Boot API with PostgreSQL storage. It has a project-local build, documented setup, deterministic tests and a quest board demo. A new database starts empty; quests and attempts survive restarts while its data volume is retained. The [domain guide](DOMAIN-DESIGN.md) defines the v1 behavior.
 
 The baseline excludes account management, authentication, web UI, additional external integrations, runtime AI and public hosting.
 
-The [roadmap](ROADMAP.md) tracks the quest board and guild workflow. The current v2 API reads the configured guild and class catalog, supports adventurer registration and lookup, and allows parties to be formed and managed. Guild quest posting, claims, attempt history, outcomes, and earnings remain planned. See the [guild quest design](EPISODE-2-DESIGN.md) for the target flow.
+The v2 guild workflow reads the configured guild and class catalog, registers adventurers, forms ranked parties, and publishes, discovers and claims guild quests. Claims require an eligible roster and rank, preserve a party snapshot, and can be released without erasing attempt history; active claims lock roster changes. There is no outcome resolution or earnings ledger. See the [guild quest design](EPISODE-2-DESIGN.md) for the exact rules and [API contract](development/M6-qualified-quest-claims.md) for routes and errors.
 
 ## Validation
 

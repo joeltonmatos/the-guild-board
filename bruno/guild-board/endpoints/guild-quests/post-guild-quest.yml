@@ -1,0 +1,48 @@
+info:
+  name: Post a guild quest
+  type: http
+  seq: 1
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "The Northern Bell",
+        "description": "Find the source of the midnight chimes.",
+        "difficulty": "EASY",
+        "rewardGold": 80,
+        "region": "{{guildQuestRegion}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("guildQuestRegion", "ManualM6-" + Date.now());
+    - type: tests
+      code: |-
+        test("creates a guild quest with server-owned values", () => {
+          expect(res.status).to.equal(201);
+          expect(res.headers.location).to.equal("/api/v2/quests/" + res.body.id);
+          expect(res.body.issuerGuildId).to.equal("00000000-0000-0000-0000-000000000001");
+          expect(res.body.status).to.equal("OPEN");
+          expect(res.body.rewardGold).to.equal(80);
+          bru.setVar("guildQuestCreatedId", res.body.id);
+          bru.setVar("manualGuildQuestId", res.body.id);
+          bru.setVar("manualGuildQuestAttemptId", "");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Creates a persistent guild quest using a unique region. Review the JSON body before sending.
+  The response ID is saved only for this run as guildQuestCreatedId. There is no delete route.

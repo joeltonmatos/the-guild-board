@@ -2,7 +2,11 @@
 
 **Phase 1 outcome:** The quest board is implemented through M4, with quest availability and editing locally verified for GB-105, GB-106, GB-107 and GB-113. Open quests can have a claim deadline and advertised prize. A party can hold three active attempts, and posting fields can be edited while no attempt is active.
 
-**Current guild API:** `GET /api/v2/guild` returns the configured guild, `GET /api/v2/adventurer-classes` returns the stable 16-class catalog, and the API supports registering and reading adventurers. It also supports forming and managing parties, including ordered roster reads and rank changes. Guild quest posting and claims remain planned work.
+**Current guild API:** `GET /api/v2/guild` returns the configured guild, `GET /api/v2/adventurer-classes` returns the stable 16-class catalog, and the API supports registering adventurers, ranked parties, guild quests, qualified party claims, release and party attempt history. Guild claims use stable party IDs; v1 remains name-based and isolated.
+
+**Local verification (2026-12-31, GB-205–GB-207):** `./mvnw --batch-mode --no-transfer-progress -Ppostgres-it clean verify` passed with 66 regular tests and 63 PostgreSQL integration tests on the disposable `guild_board_m6_it` database (Compose project `guild-board-m6-it`, port 55433). Coverage includes V11/V12 mappings, V10 upgrade, v1 preservation, concurrent same-quest and last-party-slot claims, release after deadline, history, roster lock/unlock and persistence after restart.
+
+**Bruno verification (2026-12-31):** Bruno CLI 4.4.0 passed 91 scenario requests and 115 tests against the local PostgreSQL app on port 18086. The six new standalone M6 requests passed: publication/list/detail/claim/release returned `201/200/200/200/200`, and party history returned `200`. Remote environments and destination CI were not called.
 
 **Local verification (2026-12-15):** 23 fast tests, 28 PostgreSQL integration tests, and 45 Bruno scenario requests with 69 tests passed. Coverage includes upgrade and restart, expiration while waiting for a lock, the final capacity slot under contention, release, and edits competing with claims. See the [availability and editing evidence](development/M4-quest-availability-and-editing.md#verification-and-handoff).
 
@@ -20,12 +24,12 @@
 
 **Pending checks:** Destination CI, independent clean-checkout onboarding and demo, IDE/JDK alignment, fresh assistant-host discovery and comprehensive dependency scanning.
 
-**Delivery handoff:** The first quest-board delivery is complete through availability and editing. Run the availability workflow with the POD and record destination PR checks. Use the [business overview](OVERVIEW.md#how-the-quest-board-works) for the current quest flow.
+**Delivery handoff:** M5 and M6 implementation and local verification are complete. Destination CI, independent clean-checkout onboarding and the other pending checks below remain separate. Use the [business overview](OVERVIEW.md#how-the-quest-board-works) for current behavior and the [M6 contract](development/M6-qualified-quest-claims.md) for v2 routes and error codes.
 
 **Onboarding follow-up:** Have the joining POD member follow the [contribution guide](../CONTRIBUTING.md) from a clean checkout, run both verification paths using a disposable integration database, demonstrate persistence after restart, and record any setup gaps in the storage plan. Capture destination CI and dependency-scan outcomes separately. Verify Java 25 in the terminal and in the IDE if one is used.
 
 ## Episode 2 handoff
 
-**Status:** M5 completed locally. [M5 guild registry and party rosters](development/M5-guild-registry-and-party-rosters.md) records GB-201 through GB-204 and their verification. Guild quest posting and qualified claims remain planned for M6; start that milestone only when it is in scope. Destination CI and the other pending checks above remain separate from local verification.
+**Status:** M5 and M6 are complete locally. [M5 guild registry and party rosters](development/M5-guild-registry-and-party-rosters.md) records GB-201 through GB-204; [M6 qualified quest claims](development/M6-qualified-quest-claims.md) records GB-205 through GB-207 and the local evidence. Outcome resolution/earnings (M7) and geography/templates remain unimplemented; destination CI and the other pending checks above remain separate from local verification.
 
-Independent planned work is available in [geography](GEOGRAPHY-DESIGN.md) (GB-211 onward) and [quest catalog enhancements](QUEST-ENHANCEMENTS-DESIGN.md) (GB-217 onward). The [roadmap](ROADMAP.md) records milestone status and the [backlog](BACKLOG.md) defines prerequisites. Coordinate overlapping contracts and database migrations before starting a story. The [world reference](WORLD-REFERENCE.md) supplies the curated geography data. No implementation or verification results for these new capabilities are recorded yet; Phase 1 and M5 evidence and pending checks above remain applicable.
+Independent planned work is available for [outcomes and earnings](BACKLOG.md#episode-2--guild-quest-management) (GB-208–GB-210), [geography](GEOGRAPHY-DESIGN.md) (GB-211 onward), and [quest catalog enhancements](QUEST-ENHANCEMENTS-DESIGN.md) (GB-217 onward). The [roadmap](ROADMAP.md) records milestone status and the [backlog](BACKLOG.md) defines prerequisites. Coordinate overlapping contracts and database migrations before starting a story. The [world reference](WORLD-REFERENCE.md) supplies the curated geography data. No implementation or verification results for those later capabilities are recorded; Phase 1, M5 and M6 evidence and pending checks above remain applicable.

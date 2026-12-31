@@ -1,0 +1,40 @@
+info:
+  name: Claim guild quest
+  type: http
+  seq: 10
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests/{{guildQuestId}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyId": "{{guildQuestPartyId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestId") || !bru.getVar("guildQuestPartyId")) throw new Error("Post the quest and create its two-member party first");
+    - type: tests
+      code: |-
+        test("claims the guild quest and captures its attempt", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("CLAIMED");
+          expect(res.body.claimedByPartyId).to.equal(bru.getVar("guildQuestPartyId"));
+          expect(res.body.activeAttemptId).to.be.a("string").and.not.empty;
+          bru.setVar("guildQuestAttemptId", res.body.activeAttemptId);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after the party has two members and the guild quest has been posted.

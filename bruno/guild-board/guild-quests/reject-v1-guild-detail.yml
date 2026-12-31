@@ -1,0 +1,30 @@
+info:
+  name: Reject v1 detail for a guild quest
+  type: http
+  seq: 9
+  tags:
+    - guild-quests
+    - negative
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quests/{{guildQuestId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestId")) throw new Error("Post the guild quest first");
+    - type: tests
+      code: |-
+        test("keeps guild quests out of v1 detail reads", () => {
+          expect(res.status).to.equal(404);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.code).to.equal("quest_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Confirms the v1 route cannot expose a guild-quest record.

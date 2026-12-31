@@ -38,6 +38,28 @@ public final class PartyService {
     return store.findById(partyId).orElseThrow(() -> new PartyNotFound(partyId));
   }
 
+  public PartyClaimProfile claimProfile(UUID partyId) {
+    var party = read(partyId);
+    return new PartyClaimProfile(
+        party.id(), party.guildId(), party.name(), party.rank(), party.members().size());
+  }
+
+  public PartyClaimProfile lockForQuestClaim(UUID partyId) {
+    return store.lockForQuestClaim(partyId);
+  }
+
+  public int activeQuestAttemptCount(UUID partyId) {
+    return store.activeQuestAttemptCount(partyId);
+  }
+
+  public void reserveQuestAttempt(UUID partyId, UUID attemptId) {
+    store.reserveQuestAttempt(partyId, attemptId);
+  }
+
+  public void releaseQuestAttempt(UUID partyId, UUID attemptId) {
+    store.releaseQuestAttempt(partyId, attemptId);
+  }
+
   public Party setRank(UUID partyId, PartyRank rank) {
     return store.updateRank(partyId, rank).orElseThrow(() -> new PartyNotFound(partyId));
   }

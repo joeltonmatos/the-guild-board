@@ -1,0 +1,38 @@
+info:
+  name: Register late party member
+  type: http
+  seq: 3
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Late Member {{guildQuestRunId}}",
+        "characterClass": "HEALER"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestMemberId")) throw new Error("Register the party member first");
+    - type: tests
+      code: |-
+        test("registers a member for the post-release roster change", () => {
+          expect(res.status).to.equal(201);
+          bru.setVar("guildQuestLateMemberId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  This registered adventurer is not added until after the first claim is released.

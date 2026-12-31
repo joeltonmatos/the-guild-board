@@ -1,0 +1,37 @@
+info:
+  name: Add quest party member
+  type: http
+  seq: 5
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties/{{guildQuestPartyId}}/members"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "adventurerId": "{{guildQuestMemberId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestPartyId") || !bru.getVar("guildQuestMemberId")) throw new Error("Create the party and register its member first");
+    - type: tests
+      code: |-
+        test("adds the second member required for claiming", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.members).to.have.length(2);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after creating the party. The two-member roster is eligible for an Easy quest.
