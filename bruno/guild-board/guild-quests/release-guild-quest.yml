@@ -1,0 +1,31 @@
+info:
+  name: Release guild quest
+  type: http
+  seq: 12
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests/{{guildQuestId}}/attempts/{{guildQuestAttemptId}}/release"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestAttemptId")) throw new Error("Claim the guild quest first");
+    - type: tests
+      code: |-
+        test("releases the active attempt and reopens the quest", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.id).to.equal(bru.getVar("guildQuestId"));
+          expect(res.body.status).to.equal("OPEN");
+          expect(res.body.activeAttemptId).to.equal(undefined);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after the roster-lock check. Release preserves the attempt and frees one party slot.

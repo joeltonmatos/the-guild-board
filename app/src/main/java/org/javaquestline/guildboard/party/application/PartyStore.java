@@ -11,6 +11,14 @@ public interface PartyStore {
 
   Optional<Party> findById(UUID id);
 
+  PartyClaimProfile lockForQuestClaim(UUID id);
+
+  int activeQuestAttemptCount(UUID partyId);
+
+  void reserveQuestAttempt(UUID partyId, UUID attemptId);
+
+  void releaseQuestAttempt(UUID partyId, UUID attemptId);
+
   Optional<Party> addMember(UUID partyId, PartyMember member);
 
   void removeMember(UUID partyId, UUID adventurerId);

@@ -7,6 +7,7 @@ import org.javaquestline.guildboard.party.domain.AdventurerNotInPartyGuild;
 import org.javaquestline.guildboard.party.domain.PartyMemberNotFound;
 import org.javaquestline.guildboard.party.domain.PartyRequiresMember;
 import org.javaquestline.guildboard.party.domain.PartyRosterFull;
+import org.javaquestline.guildboard.party.domain.PartyRosterLocked;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -47,6 +48,11 @@ class PartyErrorHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(PartyRosterFull.class)
   ResponseEntity<Object> partyRosterFull(PartyRosterFull exception) {
     return error(HttpStatus.CONFLICT, "party_roster_full", exception.getMessage());
+  }
+
+  @ExceptionHandler(PartyRosterLocked.class)
+  ResponseEntity<Object> partyRosterLocked(PartyRosterLocked exception) {
+    return error(HttpStatus.CONFLICT, "party_roster_locked", exception.getMessage());
   }
 
   @ExceptionHandler(PartyRequiresMember.class)

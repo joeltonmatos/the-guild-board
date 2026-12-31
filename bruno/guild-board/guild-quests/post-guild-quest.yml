@@ -1,0 +1,47 @@
+info:
+  name: Post a guild quest
+  type: http
+  seq: 6
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "The Northern Bell",
+        "description": "Find the source of the midnight chimes.",
+        "difficulty": "EASY",
+        "rewardGold": 80,
+        "region": "{{guildQuestRegion}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("guildQuestId", "");
+        bru.setVar("guildQuestRegion", "M6Read-" + Date.now());
+    - type: tests
+      code: |-
+        test("posts and captures a guild quest", () => {
+          expect(res.status).to.equal(201);
+          expect(res.headers.location).to.equal("/api/v2/quests/" + res.body.id);
+          expect(res.body.issuerGuildId).to.equal("00000000-0000-0000-0000-000000000001");
+          expect(res.body.status).to.equal("OPEN");
+          expect(res.body.rewardGold).to.equal(80);
+          bru.setVar("guildQuestId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Creates one fictional guild quest and captures its UUID plus a unique region for the following reads.
+  This persistent write has no delete route; use a disposable local database for clean runs.

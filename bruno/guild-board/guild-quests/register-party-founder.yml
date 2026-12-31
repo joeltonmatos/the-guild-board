@@ -1,0 +1,43 @@
+info:
+  name: Register quest party founder
+  type: http
+  seq: 1
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Quest Founder {{guildQuestRunId}}",
+        "characterClass": "SCOUT"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("guildQuestRunId", "M6-" + Date.now());
+        bru.setVar("guildQuestFounderId", "");
+        bru.setVar("guildQuestMemberId", "");
+        bru.setVar("guildQuestLateMemberId", "");
+        bru.setVar("guildQuestPartyId", "");
+    - type: tests
+      code: |-
+        test("registers the founder for this workflow", () => {
+          expect(res.status).to.equal(201);
+          expect(res.headers.location).to.equal("/api/v2/adventurers/" + res.body.id);
+          bru.setVar("guildQuestFounderId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Starts a fresh workflow with unique names and runtime-only IDs.

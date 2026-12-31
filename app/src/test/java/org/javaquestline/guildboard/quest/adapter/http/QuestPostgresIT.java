@@ -30,7 +30,7 @@ class QuestPostgresIT extends QuestHttpTest {
         .as("integration tests require a dedicated database ending in _it")
         .endsWith("_it");
     sql.execute(
-        "TRUNCATE quest_attempt_reports, quest_attempts, quests, quest_party_claim_locks RESTART IDENTITY");
+        "TRUNCATE party_quest_reservations, quest_attempt_reports, quest_attempts, quests, quest_party_claim_locks RESTART IDENTITY");
   }
 
   @Test
@@ -82,6 +82,10 @@ class QuestPostgresIT extends QuestHttpTest {
               + ".quests (id, title, description, created_at, status, claimed_by) VALUES (?, 'Bell', 'Ring it', now(), 'CLAIMED', 'Lantern Company')",
           id);
       org.flywaydb.core.Flyway.configure().dataSource(datasource).schemas(schema).load().migrate();
+      assertThat(
+              sql.queryForObject(
+                  "SELECT workflow FROM " + schema + ".quests WHERE id = ?", String.class, id))
+          .isEqualTo("LEGACY");
       var attempt =
           sql.queryForMap(
               "SELECT id, party_name, started_at, ended_at FROM "
@@ -92,6 +96,47 @@ class QuestPostgresIT extends QuestHttpTest {
       assertThat(attempt.get("party_name")).isEqualTo("Lantern Company");
       assertThat(attempt.get("started_at")).isNull();
       assertThat(attempt.get("ended_at")).isNull();
+    } finally {
+      sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    }
+  }
+
+  @Test
+  void upgradesVersionTenQuestRowsAsLegacyGuildBoardRecords() {
+    var schema = "upgrade_v10_" + UUID.randomUUID().toString().replace("-", "");
+    var sql = new JdbcTemplate(datasource);
+    try {
+      org.flywaydb.core.Flyway.configure()
+          .dataSource(datasource)
+          .schemas(schema)
+          .target("10")
+          .load()
+          .migrate();
+      var id = UUID.randomUUID();
+      sql.update(
+          "INSERT INTO "
+              + schema
+              + ".quests (id, title, description, created_at) VALUES (?, 'Old quest', 'Keep its data', now())",
+          id);
+
+      org.flywaydb.core.Flyway.configure().dataSource(datasource).schemas(schema).load().migrate();
+
+      assertThat(
+              sql.queryForObject(
+                  "SELECT workflow FROM " + schema + ".quests WHERE id = ?", String.class, id))
+          .isEqualTo("LEGACY");
+      assertThat(
+              sql.queryForObject(
+                  "SELECT issuer_guild_id FROM " + schema + ".quests WHERE id = ?", UUID.class, id))
+          .isNull();
+      assertThat(
+              sql.queryForObject(
+                  "SELECT reward_gold FROM " + schema + ".quests WHERE id = ?", Integer.class, id))
+          .isNull();
+      assertThat(
+              sql.queryForObject(
+                  "SELECT title FROM " + schema + ".quests WHERE id = ?", String.class, id))
+          .isEqualTo("Old quest");
     } finally {
       sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
     }

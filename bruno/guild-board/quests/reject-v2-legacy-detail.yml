@@ -1,0 +1,30 @@
+info:
+  name: Reject v2 detail for a legacy quest
+  type: http
+  seq: 16
+  tags:
+    - quests
+    - negative
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/quests/{{questId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("questId")) throw new Error("Run Post a quest first");
+    - type: tests
+      code: |-
+        test("keeps legacy quests out of v2 detail reads", () => {
+          expect(res.status).to.equal(404);
+          expect(res.headers["content-type"]).to.include("application/problem+json");
+          expect(res.body.code).to.equal("quest_not_found");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after the v1 quest workflow has posted its current legacy quest.

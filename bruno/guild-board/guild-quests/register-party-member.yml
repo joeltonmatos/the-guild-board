@@ -1,0 +1,38 @@
+info:
+  name: Register quest party member
+  type: http
+  seq: 2
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/adventurers"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Quest Member {{guildQuestRunId}}",
+        "characterClass": "FIGHTER"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestFounderId")) throw new Error("Register the founder first");
+    - type: tests
+      code: |-
+        test("registers a second party member", () => {
+          expect(res.status).to.equal(201);
+          bru.setVar("guildQuestMemberId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after the founder request; this adventurer will be added to the party before claim.

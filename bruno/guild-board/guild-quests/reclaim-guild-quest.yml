@@ -1,0 +1,37 @@
+info:
+  name: Reclaim guild quest
+  type: http
+  seq: 16
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests/{{guildQuestId}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyId": "{{guildQuestPartyId}}"
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("creates a distinct attempt when the party reclaims", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("CLAIMED");
+          expect(res.body.activeAttemptId).to.be.a("string").and.not.empty;
+          expect(res.body.activeAttemptId).to.not.equal(bru.getVar("guildQuestAttemptId"));
+          bru.setVar("guildQuestReclaimAttemptId", res.body.activeAttemptId);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after adding the late member. Reclaiming creates a new active attempt without replacing history.

@@ -41,7 +41,8 @@ public class JpaQuestStore implements QuestStore {
         new StringBuilder(
             """
         select q from QuestEntity q
-        where not exists (select a.id from QuestAttemptEntity a where a.questId = q.id and a.endedAt is null)
+        where q.workflow = 'LEGACY'
+        and not exists (select a.id from QuestAttemptEntity a where a.questId = q.id and a.endedAt is null)
         and (q.claimDeadline is null or q.claimDeadline > :now)
         """);
     if (filter.region() != null) hql.append(" and lower(q.region) = lower(:region)");
@@ -58,7 +59,7 @@ public class JpaQuestStore implements QuestStore {
   public List<Quest> findClaimedBy(String partyName) {
     return entities
         .createQuery(
-            "select q, a from QuestEntity q join QuestAttemptEntity a on a.questId = q.id where a.endedAt is null and a.partyName = :party order by q.postingOrder",
+            "select q, a from QuestEntity q join QuestAttemptEntity a on a.questId = q.id where q.workflow = 'LEGACY' and a.endedAt is null and a.partyName = :party order by q.postingOrder",
             Object[].class)
         .setParameter("party", partyName)
         .getResultList()
@@ -72,7 +73,7 @@ public class JpaQuestStore implements QuestStore {
   public Optional<Quest> findById(UUID id) {
     return entities
         .createQuery(
-            "select q, a from QuestEntity q left join QuestAttemptEntity a on a.questId = q.id and a.endedAt is null where q.id = :id",
+            "select q, a from QuestEntity q left join QuestAttemptEntity a on a.questId = q.id and a.endedAt is null where q.id = :id and q.workflow = 'LEGACY'",
             Object[].class)
         .setParameter("id", id)
         .getResultList()
@@ -167,7 +168,7 @@ public class JpaQuestStore implements QuestStore {
 
   private QuestEntity requireQuest(UUID id, LockModeType mode) {
     var quest = entities.find(QuestEntity.class, id, mode);
-    if (quest == null) throw new QuestNotFound();
+    if (quest == null || quest.isGuildQuest()) throw new QuestNotFound();
     return quest;
   }
 

@@ -1,0 +1,29 @@
+info:
+  name: Get party quest attempts
+  type: http
+  seq: 6
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/parties/{{manualPartyId}}/quest-attempts"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the selected party's guild quest history", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body).to.be.an("array");
+          res.body.forEach(attempt => {
+            expect(attempt.partyId).to.equal(bru.getEnvVar("manualPartyId"));
+            expect(attempt.status).to.be.oneOf(["ACTIVE", "RELEASED"]);
+          });
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualPartyId to a registered party UUID. Attempts are returned oldest first; ended attempts remain visible.

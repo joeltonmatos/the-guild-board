@@ -1,0 +1,31 @@
+info:
+  name: Get guild quest
+  type: http
+  seq: 3
+  tags:
+    - manual
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/quests/{{manualGuildQuestId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!(bru.getVar("manualGuildQuestId") || bru.getEnvVar("manualGuildQuestId"))) throw new Error("Set manualGuildQuestId to a known guild quest UUID");
+    - type: tests
+      code: |-
+        test("returns the selected guild quest", () => {
+          const questId = bru.getVar("manualGuildQuestId") || bru.getEnvVar("manualGuildQuestId");
+          expect(res.status).to.equal(200);
+          expect(res.body.id).to.equal(questId);
+          expect(res.body.issuerGuildId).to.equal("00000000-0000-0000-0000-000000000001");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualGuildQuestId to a guild quest UUID. Expect 200 with the quest, including expired quests.
+  A legacy v1 quest or unknown UUID returns 404; a malformed UUID returns 400.

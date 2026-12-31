@@ -1,0 +1,38 @@
+info:
+  name: Claim a guild quest
+  type: http
+  seq: 4
+  tags:
+    - manual
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/quests/{{manualGuildQuestId}}/claim"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partyId": "{{manualPartyId}}"
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("claims a qualified guild quest", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("CLAIMED");
+          expect(res.body.claimedByPartyId).to.equal(bru.getEnvVar("manualPartyId"));
+          expect(res.body.activeAttemptId).to.be.a("string").and.not.empty;
+          bru.setVar("manualGuildQuestAttemptId", res.body.activeAttemptId);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Set manualGuildQuestId and an eligible manualPartyId with two to five members, matching guild and sufficient rank.
+  A successful claim snapshots the party and reward; use the captured attempt ID to release it.

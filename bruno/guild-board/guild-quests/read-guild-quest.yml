@@ -1,0 +1,30 @@
+info:
+  name: Read the guild quest
+  type: http
+  seq: 8
+  tags:
+    - guild-quests
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v2/quests/{{guildQuestId}}"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestId")) throw new Error("Post the guild quest first");
+    - type: tests
+      code: |-
+        test("reads the guild quest by its captured ID", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.id).to.equal(bru.getVar("guildQuestId"));
+          expect(res.body.issuerGuildId).to.equal("00000000-0000-0000-0000-000000000001");
+          expect(res.body.status).to.equal("OPEN");
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Run after browsing the posted quest. The workflow reuses only the UUID captured in its current run.

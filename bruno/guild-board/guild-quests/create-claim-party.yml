@@ -1,0 +1,39 @@
+info:
+  name: Create quest party
+  type: http
+  seq: 4
+  tags:
+    - guild-quests
+    - writes
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v2/parties"
+  headers:
+    - name: Accept
+      value: application/json, application/problem+json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Guild Quest Party {{guildQuestRunId}}",
+        "founderAdventurerId": "{{guildQuestFounderId}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("guildQuestFounderId")) throw new Error("Register the founder first");
+    - type: tests
+      code: |-
+        test("creates and captures the claim party", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.rank).to.equal("BRONZE");
+          bru.setVar("guildQuestPartyId", res.body.id);
+        });
+settings:
+  timeout: 10000
+  followRedirects: false
+docs: |-
+  Creates a Bronze party with the registered founder; the member request adds a second adventurer.
